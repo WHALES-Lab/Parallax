@@ -1,0 +1,16 @@
+{
+  "manifest_version": 2,
+  "name": "Parallax Zotero Bridge",
+  "version": "0.1.18",
+  "description": "Connects Zotero reading and annotation activity to Parallax.",
+  "author": "Parallax contributors",
+  "homepage_url": "https://github.com/WHALES-Lab/Parallax",
+  "applications": {
+    "zotero": {
+      "id": "borrowed-surface-zotero-bridge@project-cli",
+      "update_url": "https://example.invalid/borrowed-surface-zotero-bridge-updates.json",
+      "strict_min_version": "8.0",
+      "strict_max_version": "10.0.*"
+    }
+  }
+}

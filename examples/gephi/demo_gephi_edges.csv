@@ -1,0 +1,29 @@
+source,target,relationship,weight,description
+chat_cli,intent_analyzer,user_prompt,5,User gives natural-language task request
+intent_analyzer,llm_agent,structured_intent,5,Analyzer extracts goals constraints and suitable app surface
+llm_agent,browser,app_handoff,3,Agent opens or guides web tasks such as search and booking
+llm_agent,calendar,app_handoff,3,Agent opens calendar for scheduling tasks
+llm_agent,spreadsheet,app_handoff,3,Agent prepares spreadsheet comparison or analysis artifacts
+llm_agent,gephi,app_handoff,4,Agent generates graph file and opens Gephi for network visualization
+llm_agent,figjam,app_handoff,3,Agent supports spatial brainstorming on a whiteboard
+llm_agent,flowjo,app_handoff,2,Agent follows expert cytometry workflow in a domain tool
+llm_agent,chimerax,app_handoff,2,Agent follows expert molecular inspection in a domain tool
+browser,user_actions,interaction_trace,4,User browses filters revisits listings and selects options
+calendar,user_actions,interaction_trace,4,User drags resizes deletes or confirms calendar blocks
+spreadsheet,user_actions,interaction_trace,4,User sorts filters edits cells and highlights rows
+gephi,user_actions,interaction_trace,5,User runs layouts adjusts visualization and exports figures
+figjam,user_actions,interaction_trace,4,User clusters stickies moves objects and accepts or rejects ideas
+flowjo,user_actions,interaction_trace,4,User draws gates revises boundaries and commits analysis choices
+chimerax,user_actions,interaction_trace,4,User rotates views adjusts contours measures and captures snapshots
+browser,app_results,result_artifact,3,Search results selected candidates or booking pages
+calendar,app_results,result_artifact,3,Updated calendar events and scheduling commitments
+spreadsheet,app_results,result_artifact,3,Saved tables changed cells and analysis outputs
+gephi,app_results,result_artifact,5,Saved graph files and exported network visualizations
+figjam,app_results,result_artifact,3,Updated board structure clusters and accepted ideas
+flowjo,app_results,result_artifact,3,Final gate hierarchy and computed population results
+chimerax,app_results,result_artifact,3,Measurements snapshots and figure-ready molecular views
+user_actions,readback,read_back_signal,5,Interaction history is captured as communication evidence
+app_results,readback,read_back_signal,5,Final artifacts ground what the user produced or committed to
+readback,meaning,reconstruct_meaning,5,Agent interprets interaction history and results
+meaning,future_conversation,grounded_continuation,5,Agent summarizes asks repairs or recommends next steps
+future_conversation,chat_cli,conversation_loop,5,Grounded response returns to CLI and continues the collaboration loop

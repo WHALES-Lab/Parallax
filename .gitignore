@@ -1,0 +1,69 @@
+# Local environments and secrets
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Runtime state, captured interactions, downloaded papers, and datasets
+.project_cli/
+proposal.md
+*.pdf
+
+# Local literature corpus files are user-provided and must not be committed.
+literature_papers/*
+!literature_papers/README.md
+datasets/gephi/university_patent/
+exports/
+import-inbox/
+outputs/
+internal_analysis_sessions/
+academic-synthesis-*
+*-annotation-evidence-map.md
+*-selection-data.json
+*-node-data.csv
+*-neighbors.csv
+/university-comparison.md
+/related-work.md
+/related-work.bib
+/related-work.docx
+/related-work.tex
+.tmp_zotero_plugin/
+
+# Python caches, test output, and coverage
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Local literature-synthesis exports
+study_outputs/
+*-related-work.md
+*-claim-plan.json
+*-evidence-packet.json
+*-citation-audit.json
+*-bibliography-merge-report.json
+*-references.bib
+*-references.csl.json
+
+# Generated Java/Gephi plugin artifacts
+gephi_bridge_plugin/build/
+*.class
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
+*.bak
+*~
+
+# Editors and macOS
+.DS_Store
+.idea/
+.vscode/

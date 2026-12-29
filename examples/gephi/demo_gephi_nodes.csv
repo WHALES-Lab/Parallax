@@ -1,0 +1,16 @@
+id,label,type,domain,description
+chat_cli,CLI / Chat Interface,system,coordination,Main entry point where the user gives natural-language instructions and receives grounded summaries
+intent_analyzer,Intent Analyzer,system,coordination,Parses task goals constraints files and suitable app surfaces
+llm_agent,LLM Agent,system,agent,Plans actions selects tools and coordinates app handoff
+browser,Browser / Web Apps,app,everyday,Supports search booking shopping and open-web exploration
+calendar,Calendar,app,everyday,Supports temporal planning scheduling and commitment
+spreadsheet,Spreadsheet,app,data,Supports tabular comparison analysis and decision tracking
+gephi,Gephi,app,science,Supports network visualization layout and exported graph artifacts
+figjam,FigJam / Whiteboard,app,creative,Supports spatial brainstorming clustering and idea formation
+flowjo,FlowJo,app,science,Supports expert gating and cytometry analysis
+chimerax,ChimeraX,app,science,Supports 3D molecular inspection and scientific visualization
+user_actions,User Interaction History,readback,signals,Drag sort filter revise linger delete annotate save and export traces
+app_results,App Results / Artifacts,readback,results,Updated calendars saved files visualizations analysis outputs and exported figures
+readback,Interaction Read-Back,system,readback,Captures events state diffs screenshots artifacts and interaction history
+meaning,Agent Reconstruction,system,readback,Infers user intent preference analysis logic uncertainty commitment and rationale
+future_conversation,Future CLI Conversation,system,coordination,Continues collaboration through summary questions recommendations and repair
