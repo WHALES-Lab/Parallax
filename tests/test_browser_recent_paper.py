@@ -1,7 +1,7 @@
 """Exercise the injected visual helper in Chromium with offline search fixtures."""
 import unittest
 
-from web_observer import LITERATURE_REVIEW_SCRIPT
+from literature.web_observer import LITERATURE_REVIEW_SCRIPT
 
 
 SEARCH_URL = "https://scholar.google.com/scholar?q=collaboration"

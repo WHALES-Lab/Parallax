@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import patch
 
 import cli
-from web_context import summarize_web_events
+from literature.web_context import summarize_web_events
 
 
 class RemovedGenericWebWorkflowTests(unittest.TestCase):

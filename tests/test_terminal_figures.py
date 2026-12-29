@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import patch
 
 from cli import TurnOutputTee
-from terminal_figures import PNG_SIGNATURE, append_terminal_figure, figure_png
+from core.terminal_figures import PNG_SIGNATURE, append_terminal_figure, figure_png
 
 
 class TerminalBuffer(io.StringIO):
@@ -62,14 +62,14 @@ class TerminalFigureTests(unittest.TestCase):
             (TerminalBuffer(), {"TERM_PROGRAM": "vscode", "STY": "screen"}),
         ]
         for stream, environment in cases:
-            with self.subTest(environment=environment), patch("terminal_figures.figure_png") as render:
+            with self.subTest(environment=environment), patch("core.terminal_figures.figure_png") as render:
                 result = append_terminal_figure(self.svg, stream=stream, environment=environment)
                 self.assertEqual(result["status"], "skipped")
                 render.assert_not_called()
 
     def test_renderer_failure_preserves_text_fallback(self):
         for error in (ImportError("resvg_py unavailable"), ValueError("Invalid SVG"), OSError("Read failed")):
-            with self.subTest(error=error), patch("terminal_figures.figure_png", side_effect=error):
+            with self.subTest(error=error), patch("core.terminal_figures.figure_png", side_effect=error):
                 terminal = TerminalBuffer()
                 result = append_terminal_figure(self.svg, stream=terminal, environment={"TERM_PROGRAM": "vscode"})
                 self.assertEqual(result, {"status": "failed", "reason": str(error)})

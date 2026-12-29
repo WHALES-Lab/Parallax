@@ -7,19 +7,20 @@ from pathlib import Path
 from typing import Any
 
 
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DATASET_ROOT = (
-    Path(__file__).resolve().parent
+    PROJECT_ROOT
     / "datasets"
     / "gephi"
     / "university_patent"
 )
 LEGACY_DATASET_ROOT = (
-    Path(__file__).resolve().parent
+    PROJECT_ROOT
     / ".project_cli"
     / "datasets"
     / "university_patent"
 )
-VISUALIZATION_PRESET_ROOT = Path(__file__).resolve().parent / "gephi_visualization_presets"
+VISUALIZATION_PRESET_ROOT = PROJECT_ROOT / "config" / "gephi_visualization_presets"
 AUTHORED_VISUALIZATION_SEED = 42
 
 UNIVERSITY_TECHNOLOGY_CASE: dict[str, Any] = {

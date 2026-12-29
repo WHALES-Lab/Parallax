@@ -5,8 +5,8 @@ import zipfile
 from pathlib import Path
 from unittest.mock import patch
 
-from gephi_bridge_plugin.build_install import javac_command
-from gephi_paths import (
+from network.gephi_bridge_plugin.build_install import javac_command
+from network.gephi_paths import (
     GEPHI_BRIDGE_VERSION,
     REQUIRED_GEPHI_VISUALIZATION_CLASSES,
     SUPPORTED_GEPHI_VERSION,
@@ -377,6 +377,7 @@ class GephiPortabilityTests(unittest.TestCase):
     def test_java_bridge_has_no_repository_specific_fallback(self) -> None:
         source = (
             Path(__file__).resolve().parents[1]
+            / "network"
             / "gephi_bridge_plugin"
             / "src"
             / "org"
@@ -392,6 +393,7 @@ class GephiPortabilityTests(unittest.TestCase):
     def test_java_bridge_preserves_native_node_click_selection(self) -> None:
         source = (
             Path(__file__).resolve().parents[1]
+            / "network"
             / "gephi_bridge_plugin"
             / "src"
             / "org"
@@ -461,6 +463,7 @@ class GephiPortabilityTests(unittest.TestCase):
     def test_java_bridge_executes_commands_for_node_only_graphs(self) -> None:
         source = (
             Path(__file__).resolve().parents[1]
+            / "network"
             / "gephi_bridge_plugin"
             / "src"
             / "org"

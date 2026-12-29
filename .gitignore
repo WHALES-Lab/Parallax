@@ -53,7 +53,7 @@ study_outputs/
 *-references.csl.json
 
 # Generated Java/Gephi plugin artifacts
-gephi_bridge_plugin/build/
+network/gephi_bridge_plugin/build/
 *.class
 
 # Logs and temporary files

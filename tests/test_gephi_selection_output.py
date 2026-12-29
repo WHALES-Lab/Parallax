@@ -10,8 +10,8 @@ import xml.etree.ElementTree as ET
 
 from rich.console import Console
 import cli
-from gephi_observer import build_gephi_grounding_selection, build_gephi_conversation_evidence, build_gephi_semantic_observations, latest_gephi_selection_observation
-from gephi_selection_output import build_selection_output, write_selection_artifacts, render_region_svg
+from network.gephi_observer import build_gephi_grounding_selection, build_gephi_conversation_evidence, build_gephi_semantic_observations, latest_gephi_selection_observation
+from network.gephi_selection_output import build_selection_output, write_selection_artifacts, render_region_svg
 from tests.test_gephi_grounding import synthetic_workspace_snapshot
 
 

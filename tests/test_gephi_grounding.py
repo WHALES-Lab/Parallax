@@ -11,11 +11,11 @@ from pathlib import Path
 from unittest.mock import patch
 
 import cli
-from evidence_package import EvidencePackageBudgetError
-from gephi_cases import resolve_gephi_case_request
-from gephi_paths import GEPHI_BRIDGE_VERSION
+from core.evidence_package import EvidencePackageBudgetError
+from network.gephi_cases import resolve_gephi_case_request
+from network.gephi_paths import GEPHI_BRIDGE_VERSION
 
-from gephi_observer import (
+from network.gephi_observer import (
     advanced_graph_metrics,
     assess_gephi_grounding_sufficiency,
     assess_gephi_transfer_materiality,
@@ -395,26 +395,26 @@ class GephiGroundingTests(unittest.TestCase):
             }
             with (
                 patch(
-                    "gephi_observer.reconcile_active_gephi_session",
+                    "network.gephi_observer.reconcile_active_gephi_session",
                     return_value={"active": True},
                 ),
                 patch(
-                    "gephi_observer.ensure_active_gephi_workspace_ready",
+                    "network.gephi_observer.ensure_active_gephi_workspace_ready",
                     return_value={"ok": True},
                 ),
                 patch(
-                    "gephi_observer.capture_live_gephi_checkpoint",
+                    "network.gephi_observer.capture_live_gephi_checkpoint",
                     side_effect=[before, after],
                 ),
                 patch(
-                    "gephi_observer.read_active_gephi_session",
+                    "network.gephi_observer.read_active_gephi_session",
                     return_value=active,
                 ),
                 patch(
-                    "gephi_observer._wait_for_gephi_command",
+                    "network.gephi_observer._wait_for_gephi_command",
                     return_value=acknowledgment,
                 ),
-                patch("gephi_observer.persist_gephi_session_state"),
+                patch("network.gephi_observer.persist_gephi_session_state"),
             ):
                 result = execute_live_gephi_highest_degree_selection(
                     "Select the highest-degree node."
@@ -610,7 +610,7 @@ class GephiGroundingTests(unittest.TestCase):
         }
         with (
             patch(
-                "gephi_observer.classify_semantic_relation",
+                "network.gephi_observer.classify_semantic_relation",
                 return_value={
                     "relation": "contextual",
                     "confidence": 0.55,
@@ -618,7 +618,7 @@ class GephiGroundingTests(unittest.TestCase):
                 },
             ),
             patch(
-                "gephi_observer.verify_semantic_relations_with_claude",
+                "network.gephi_observer.verify_semantic_relations_with_claude",
                 return_value=(
                     [
                         {
@@ -661,7 +661,7 @@ class GephiGroundingTests(unittest.TestCase):
         }
         with (
             patch(
-                "gephi_observer.classify_semantic_relation",
+                "network.gephi_observer.classify_semantic_relation",
                 return_value={
                     "relation": "contextual",
                     "stance": "neutral",
@@ -670,7 +670,7 @@ class GephiGroundingTests(unittest.TestCase):
                 },
             ),
             patch(
-                "gephi_observer.verify_semantic_relations_with_claude",
+                "network.gephi_observer.verify_semantic_relations_with_claude",
                 return_value=(
                     [
                         {
@@ -711,7 +711,7 @@ class GephiGroundingTests(unittest.TestCase):
         }
         with (
             patch(
-                "gephi_observer.classify_semantic_relation",
+                "network.gephi_observer.classify_semantic_relation",
                 return_value={
                     "relation": "direct",
                     "stance": "neutral",
@@ -720,7 +720,7 @@ class GephiGroundingTests(unittest.TestCase):
                 },
             ),
             patch(
-                "gephi_observer.verify_semantic_relations_with_claude",
+                "network.gephi_observer.verify_semantic_relations_with_claude",
                 return_value=(
                     [
                         {
@@ -976,7 +976,7 @@ class GephiGroundingTests(unittest.TestCase):
                 encoding="utf-8",
             )
             with patch(
-                "gephi_observer.gephi_case_metadata_for_path",
+                "network.gephi_observer.gephi_case_metadata_for_path",
                 return_value={
                     "relation_model": "multiplex_citations",
                     "case_id": "case",
@@ -1007,20 +1007,20 @@ class GephiGroundingTests(unittest.TestCase):
             command = Path(temporary) / "commands.jsonl"
             with (
                 patch(
-                    "gephi_observer.resolve_gephi_app",
+                    "network.gephi_observer.resolve_gephi_app",
                     return_value=Path("/Custom Apps/Gephi.app"),
                 ),
                 patch(
-                    "gephi_observer.gephi_executable",
+                    "network.gephi_observer.gephi_executable",
                     return_value=Path("/Custom Apps/Gephi.app"),
                 ),
                 patch(
-                    "gephi_observer.resolve_gephi_userdir",
+                    "network.gephi_observer.resolve_gephi_userdir",
                     return_value=Path("/profiles/gephi/0.11"),
                 ),
-                patch("gephi_observer.write_gephi_bridge_config") as config,
+                patch("network.gephi_observer.write_gephi_bridge_config") as config,
                 patch(
-                    "gephi_observer.launch_application",
+                    "network.gephi_observer.launch_application",
                     return_value=(True, "launched"),
                 ) as launch,
             ):
@@ -1045,10 +1045,10 @@ class GephiGroundingTests(unittest.TestCase):
 
     def test_gephi_observation_stops_before_launch_when_bridge_is_stale(self):
         with (
-            patch("gephi_observer.reconcile_active_gephi_session"),
-            patch("gephi_observer.read_active_gephi_session", return_value=None),
+            patch("network.gephi_observer.reconcile_active_gephi_session"),
+            patch("network.gephi_observer.read_active_gephi_session", return_value=None),
             patch(
-                "gephi_observer.gephi_bridge_installation_status",
+                "network.gephi_observer.gephi_bridge_installation_status",
                 return_value={
                     "ok": False,
                     "status": "stale",
@@ -1058,7 +1058,7 @@ class GephiGroundingTests(unittest.TestCase):
                     ),
                 },
             ),
-            patch("gephi_observer.open_gephi") as launch,
+            patch("network.gephi_observer.open_gephi") as launch,
         ):
             result = start_gephi_observation("graph.gexf")
 
@@ -1072,14 +1072,14 @@ class GephiGroundingTests(unittest.TestCase):
 
     def test_gephi_observation_requires_fresh_cli_launch(self):
         with (
-            patch("gephi_observer.reconcile_active_gephi_session"),
-            patch("gephi_observer.read_active_gephi_session", return_value=None),
+            patch("network.gephi_observer.reconcile_active_gephi_session"),
+            patch("network.gephi_observer.read_active_gephi_session", return_value=None),
             patch(
-                "gephi_observer.gephi_bridge_installation_status",
+                "network.gephi_observer.gephi_bridge_installation_status",
                 return_value={"ok": True, "status": "ready"},
             ),
-            patch("gephi_observer.gephi_process_status", return_value=True),
-            patch("gephi_observer.open_gephi") as launch,
+            patch("network.gephi_observer.gephi_process_status", return_value=True),
+            patch("network.gephi_observer.open_gephi") as launch,
         ):
             result = start_gephi_observation("graph.gexf")
 
@@ -1096,14 +1096,14 @@ class GephiGroundingTests(unittest.TestCase):
             "reason": "The Gephi bridge module configuration is disabled or outdated.",
         }
         with (
-            patch("gephi_observer.reconcile_active_gephi_session"),
-            patch("gephi_observer.read_active_gephi_session", return_value=None),
+            patch("network.gephi_observer.reconcile_active_gephi_session"),
+            patch("network.gephi_observer.read_active_gephi_session", return_value=None),
             patch(
-                "gephi_observer.gephi_bridge_installation_status",
+                "network.gephi_observer.gephi_bridge_installation_status",
                 return_value=stale_config,
             ),
             patch(
-                "gephi_observer.repair_gephi_bridge_module_config",
+                "network.gephi_observer.repair_gephi_bridge_module_config",
                 return_value={
                     "ok": True,
                     "status": "ready",
@@ -1112,10 +1112,10 @@ class GephiGroundingTests(unittest.TestCase):
                 },
             ) as repair,
             patch(
-                "gephi_observer.gephi_process_status",
+                "network.gephi_observer.gephi_process_status",
                 side_effect=[False, True],
             ),
-            patch("gephi_observer.open_gephi") as launch,
+            patch("network.gephi_observer.open_gephi") as launch,
         ):
             result = start_gephi_observation("graph.gexf")
 
@@ -1131,21 +1131,21 @@ class GephiGroundingTests(unittest.TestCase):
             target.write_text("<gexf />", encoding="utf-8")
             with (
                 patch(
-                    "gephi_observer.resolve_gephi_app",
+                    "network.gephi_observer.resolve_gephi_app",
                     return_value=Path("C:/Program Files/Gephi"),
                 ),
                 patch(
-                    "gephi_observer.gephi_executable",
+                    "network.gephi_observer.gephi_executable",
                     return_value=Path("C:/Program Files/Gephi/bin/gephi64.exe"),
                 ),
                 patch(
-                    "gephi_observer.resolve_gephi_userdir",
+                    "network.gephi_observer.resolve_gephi_userdir",
                     return_value=Path("C:/Users/researcher/AppData/Roaming/.gephi/0.11"),
                 ),
-                patch("gephi_observer.platform_key", return_value="windows"),
-                patch("gephi_observer.write_gephi_bridge_config"),
+                patch("network.gephi_observer.platform_key", return_value="windows"),
+                patch("network.gephi_observer.write_gephi_bridge_config"),
                 patch(
-                    "gephi_observer.launch_application",
+                    "network.gephi_observer.launch_application",
                     return_value=(True, "launched"),
                 ) as launch,
             ):
@@ -1166,10 +1166,10 @@ class GephiGroundingTests(unittest.TestCase):
     def test_windows_gephi_repair_command_has_one_quoting_layer(self):
         with (
             patch(
-                "gephi_observer.sys.executable",
+                "network.gephi_observer.sys.executable",
                 '"/tmp/Python Runtime/python.exe"',
             ),
-            patch("gephi_observer.platform_key", return_value="windows"),
+            patch("network.gephi_observer.platform_key", return_value="windows"),
         ):
             command = gephi_setup_command()
 
@@ -1188,21 +1188,21 @@ class GephiGroundingTests(unittest.TestCase):
             commands = root / "session" / "bridge-commands.jsonl"
             with (
                 patch(
-                    "gephi_observer.resolve_gephi_app",
+                    "network.gephi_observer.resolve_gephi_app",
                     return_value=Path("/opt/gephi"),
                 ),
                 patch(
-                    "gephi_observer.gephi_executable",
+                    "network.gephi_observer.gephi_executable",
                     return_value=Path("/opt/gephi/bin/gephi"),
                 ),
                 patch(
-                    "gephi_observer.resolve_gephi_userdir",
+                    "network.gephi_observer.resolve_gephi_userdir",
                     return_value=Path("/home/researcher/.gephi/0.11"),
                 ),
-                patch("gephi_observer.platform_key", return_value="linux"),
-                patch("gephi_observer.write_gephi_bridge_config") as config,
+                patch("network.gephi_observer.platform_key", return_value="linux"),
+                patch("network.gephi_observer.write_gephi_bridge_config") as config,
                 patch(
-                    "gephi_observer.launch_application",
+                    "network.gephi_observer.launch_application",
                     return_value=(True, "launched"),
                 ) as launch,
             ):
@@ -2022,7 +2022,7 @@ class GephiGroundingTests(unittest.TestCase):
         current_session["created_at"] = "2026-08-13T13:00:00"
 
         with patch(
-            "gephi_observer.build_gephi_transfer_plan",
+            "network.gephi_observer.build_gephi_transfer_plan",
             return_value={
                 "followup_intent": {
                     "intent": "cross_dataset_comparison",
@@ -2249,7 +2249,7 @@ class GephiGroundingTests(unittest.TestCase):
                     encoding="utf-8",
                 )
                 output_path = output_dir / "grounded answer.md"
-                with patch("gephi_observer.platform_key", return_value=platform_name):
+                with patch("network.gephi_observer.platform_key", return_value=platform_name):
                     result = write_grounded_gephi_answer_artifact(
                         {
                             "session_dir": str(session_dir),
@@ -3099,7 +3099,7 @@ class GephiGroundingTests(unittest.TestCase):
 
     def test_semantic_router_merges_llm_context_types(self) -> None:
         with patch(
-            "gephi_observer.analyze_gephi_followup_with_claude",
+            "network.gephi_observer.analyze_gephi_followup_with_claude",
             return_value=(
                 {
                     "intent": "hybrid_followup",
@@ -3401,13 +3401,13 @@ class GephiLiveLifecycleTests(unittest.TestCase):
             }
             materialized = {"session_id": "gephi-live-fresh"}
             with (
-                patch("gephi_observer.read_active_gephi_session", return_value=active),
-                patch("gephi_observer.read_bridge_events", return_value=[]),
+                patch("network.gephi_observer.read_active_gephi_session", return_value=active),
+                patch("network.gephi_observer.read_bridge_events", return_value=[]),
                 patch(
-                    "gephi_observer._materialize_active_gephi_session",
+                    "network.gephi_observer._materialize_active_gephi_session",
                     return_value=materialized,
                 ) as materialize,
-                patch("gephi_observer._write_active_gephi_session"),
+                patch("network.gephi_observer._write_active_gephi_session"),
             ):
                 result = materialize_fresh_active_gephi_readback()
 
@@ -3546,8 +3546,8 @@ class GephiLiveLifecycleTests(unittest.TestCase):
                 },
             ]
             with (
-                patch("gephi_observer._write_active_gephi_session"),
-                patch("gephi_observer._queue_gephi_notification") as queue,
+                patch("network.gephi_observer._write_active_gephi_session"),
+                patch("network.gephi_observer._queue_gephi_notification") as queue,
             ):
                 queued = _queue_gephi_transfer_completion_if_ready(active, events)
 
@@ -3618,8 +3618,8 @@ class GephiLiveLifecycleTests(unittest.TestCase):
                 }
             ]
             with (
-                patch("gephi_observer._write_active_gephi_session"),
-                patch("gephi_observer._queue_gephi_notification"),
+                patch("network.gephi_observer._write_active_gephi_session"),
+                patch("network.gephi_observer._queue_gephi_notification"),
             ):
                 queued = _queue_gephi_transfer_completion_if_ready(active, events)
 
@@ -3678,11 +3678,11 @@ class GephiLiveLifecycleTests(unittest.TestCase):
             }
             with (
                 patch(
-                    "gephi_observer.gephi_visualization_preset_for_path",
+                    "network.gephi_observer.gephi_visualization_preset_for_path",
                     return_value={"path": str(preset_path), "seed": 42},
                 ),
                 patch(
-                    "gephi_observer.gephi_case_metadata_for_path",
+                    "network.gephi_observer.gephi_case_metadata_for_path",
                     return_value=metadata,
                 ),
             ):
@@ -4146,26 +4146,26 @@ class GephiLiveLifecycleTests(unittest.TestCase):
             "command_path": "/tmp/gephi-statistics/commands.jsonl",
         }
         with (
-            patch("gephi_observer.reconcile_active_gephi_session", return_value={"active": True}),
-            patch("gephi_observer.ensure_active_gephi_workspace_ready", return_value={"ok": True}),
-            patch("gephi_observer.read_active_gephi_session", return_value=active),
+            patch("network.gephi_observer.reconcile_active_gephi_session", return_value={"active": True}),
+            patch("network.gephi_observer.ensure_active_gephi_workspace_ready", return_value={"ok": True}),
+            patch("network.gephi_observer.read_active_gephi_session", return_value=active),
             patch(
-                "gephi_observer.capture_live_gephi_checkpoint",
+                "network.gephi_observer.capture_live_gephi_checkpoint",
                 side_effect=[
                     {"ok": True, "live": True, "checkpoint_id": "before", "session": before_session},
                     {"ok": True, "live": True, "checkpoint_id": "after", "session": after_session},
                 ],
             ),
-            patch("gephi_observer._append_gephi_bridge_command") as append_command,
+            patch("network.gephi_observer._append_gephi_bridge_command") as append_command,
             patch(
-                "gephi_observer._wait_for_gephi_command",
+                "network.gephi_observer._wait_for_gephi_command",
                 return_value={
                     "type": "command_completed",
                     "result": {"metrics": {"modularity": 0.42}},
                 },
             ),
-            patch("gephi_observer.persist_gephi_session_state"),
-            patch("gephi_observer.write_json"),
+            patch("network.gephi_observer.persist_gephi_session_state"),
+            patch("network.gephi_observer.write_json"),
         ):
             result = execute_live_gephi_statistics(
                 ["modularity"],
@@ -4195,23 +4195,23 @@ class GephiLiveLifecycleTests(unittest.TestCase):
         after_session = {**before_session, "workspace_snapshot": after_snapshot}
         active = {"session_id": "gephi-size", "command_path": "/tmp/gephi-size/commands.jsonl"}
         with (
-            patch("gephi_observer.reconcile_active_gephi_session", return_value={"active": True}),
-            patch("gephi_observer.ensure_active_gephi_workspace_ready", return_value={"ok": True}),
-            patch("gephi_observer.read_active_gephi_session", return_value=active),
+            patch("network.gephi_observer.reconcile_active_gephi_session", return_value={"active": True}),
+            patch("network.gephi_observer.ensure_active_gephi_workspace_ready", return_value={"ok": True}),
+            patch("network.gephi_observer.read_active_gephi_session", return_value=active),
             patch(
-                "gephi_observer.capture_live_gephi_checkpoint",
+                "network.gephi_observer.capture_live_gephi_checkpoint",
                 side_effect=[
                     {"ok": True, "live": True, "checkpoint_id": "before", "session": before_session},
                     {"ok": True, "live": True, "checkpoint_id": "after", "session": after_session},
                 ],
             ),
-            patch("gephi_observer._append_gephi_bridge_command") as append_command,
+            patch("network.gephi_observer._append_gephi_bridge_command") as append_command,
             patch(
-                "gephi_observer._wait_for_gephi_command",
+                "network.gephi_observer._wait_for_gephi_command",
                 return_value={"type": "command_completed", "result": {"changed_nodes": 3}},
             ),
-            patch("gephi_observer.persist_gephi_session_state"),
-            patch("gephi_observer.write_json"),
+            patch("network.gephi_observer.persist_gephi_session_state"),
+            patch("network.gephi_observer.write_json"),
         ):
             result = execute_live_gephi_node_size_edit("Size nodes by degree.")
 
@@ -4242,23 +4242,23 @@ class GephiLiveLifecycleTests(unittest.TestCase):
         after_session = {**before_session, "workspace_snapshot": after_snapshot}
         active = {"session_id": "gephi-display", "command_path": "/tmp/gephi-display/commands.jsonl"}
         with (
-            patch("gephi_observer.reconcile_active_gephi_session", return_value={"active": True}),
-            patch("gephi_observer.ensure_active_gephi_workspace_ready", return_value={"ok": True}),
-            patch("gephi_observer.read_active_gephi_session", return_value=active),
+            patch("network.gephi_observer.reconcile_active_gephi_session", return_value={"active": True}),
+            patch("network.gephi_observer.ensure_active_gephi_workspace_ready", return_value={"ok": True}),
+            patch("network.gephi_observer.read_active_gephi_session", return_value=active),
             patch(
-                "gephi_observer.capture_live_gephi_checkpoint",
+                "network.gephi_observer.capture_live_gephi_checkpoint",
                 side_effect=[
                     {"ok": True, "live": True, "checkpoint_id": "before", "session": before_session},
                     {"ok": True, "live": True, "checkpoint_id": "after", "session": after_session},
                 ],
             ),
-            patch("gephi_observer._append_gephi_bridge_command") as append_command,
+            patch("network.gephi_observer._append_gephi_bridge_command") as append_command,
             patch(
-                "gephi_observer._wait_for_gephi_command",
+                "network.gephi_observer._wait_for_gephi_command",
                 return_value={"type": "command_completed", "result": {"applied": ["visualization"]}},
             ),
-            patch("gephi_observer.persist_gephi_session_state"),
-            patch("gephi_observer.write_json"),
+            patch("network.gephi_observer.persist_gephi_session_state"),
+            patch("network.gephi_observer.write_json"),
         ):
             result = execute_live_gephi_visualization_edit(
                 "Show node labels and make the edges thicker."
@@ -4511,26 +4511,26 @@ class GephiLiveLifecycleTests(unittest.TestCase):
             "command_path": "/tmp/gephi-live-color/commands.jsonl",
         }
         with (
-            patch("gephi_observer.reconcile_active_gephi_session", return_value={"active": True}),
-            patch("gephi_observer.read_active_gephi_session", return_value=active),
+            patch("network.gephi_observer.reconcile_active_gephi_session", return_value={"active": True}),
+            patch("network.gephi_observer.read_active_gephi_session", return_value=active),
             patch(
-                "gephi_observer.capture_live_gephi_checkpoint",
+                "network.gephi_observer.capture_live_gephi_checkpoint",
                 side_effect=[
                     {"ok": True, "live": True, "checkpoint_id": "before", "session": before_session},
                     {"ok": True, "live": True, "checkpoint_id": "after", "session": after_session},
                 ],
             ),
-            patch("gephi_observer.build_gephi_appearance_plan", return_value=plan),
-            patch("gephi_observer._append_gephi_bridge_command") as append_command,
+            patch("network.gephi_observer.build_gephi_appearance_plan", return_value=plan),
+            patch("network.gephi_observer._append_gephi_bridge_command") as append_command,
             patch(
-                "gephi_observer._wait_for_gephi_command",
+                "network.gephi_observer._wait_for_gephi_command",
                 return_value={
                     "type": "command_completed",
                     "result": {"changed_nodes": 3, "changed_edges": 2},
                 },
             ),
-            patch("gephi_observer.persist_gephi_session_state"),
-            patch("gephi_observer.write_json"),
+            patch("network.gephi_observer.persist_gephi_session_state"),
+            patch("network.gephi_observer.write_json"),
         ):
             result = execute_live_gephi_appearance_edit(
                 "Color nodes by community and edges by edge type",
@@ -4571,26 +4571,26 @@ class GephiLiveLifecycleTests(unittest.TestCase):
             "command_path": "/tmp/gephi-live-layout/commands.jsonl",
         }
         with (
-            patch("gephi_observer.reconcile_active_gephi_session", return_value={"active": True}),
-            patch("gephi_observer.read_active_gephi_session", return_value=active),
+            patch("network.gephi_observer.reconcile_active_gephi_session", return_value={"active": True}),
+            patch("network.gephi_observer.read_active_gephi_session", return_value=active),
             patch(
-                "gephi_observer.capture_live_gephi_checkpoint",
+                "network.gephi_observer.capture_live_gephi_checkpoint",
                 side_effect=[
                     {"ok": True, "live": True, "checkpoint_id": "before", "session": before_session},
                     {"ok": True, "live": True, "checkpoint_id": "after", "session": after_session},
                 ],
             ),
-            patch("gephi_observer.build_gephi_layout_plan", return_value=plan),
-            patch("gephi_observer._append_gephi_bridge_command") as append_command,
+            patch("network.gephi_observer.build_gephi_layout_plan", return_value=plan),
+            patch("network.gephi_observer._append_gephi_bridge_command") as append_command,
             patch(
-                "gephi_observer._wait_for_gephi_command",
+                "network.gephi_observer._wait_for_gephi_command",
                 return_value={
                     "type": "command_completed",
                     "result": {"applied": ["layout:ForceAtlas 2", "layout_iterations_completed:100"], "warnings": []},
                 },
             ),
-            patch("gephi_observer.persist_gephi_session_state") as persist,
-            patch("gephi_observer.write_json"),
+            patch("network.gephi_observer.persist_gephi_session_state") as persist,
+            patch("network.gephi_observer.write_json"),
         ):
             result = execute_live_gephi_layout_edit(
                 "Apply ForceAtlas2 with scaling ratio 24 and run 100 iterations",
@@ -4628,19 +4628,19 @@ class GephiLiveLifecycleTests(unittest.TestCase):
             use_llm=False,
         )
         with (
-            patch("gephi_observer.reconcile_active_gephi_session", return_value={"active": True}),
-            patch("gephi_observer.read_active_gephi_session", return_value=active),
+            patch("network.gephi_observer.reconcile_active_gephi_session", return_value={"active": True}),
+            patch("network.gephi_observer.read_active_gephi_session", return_value=active),
             patch(
-                "gephi_observer.capture_live_gephi_checkpoint",
+                "network.gephi_observer.capture_live_gephi_checkpoint",
                 side_effect=[
                     {"ok": True, "live": True, "checkpoint_id": "before", "session": before_session},
                     {"ok": True, "live": True, "checkpoint_id": "after", "session": after_session},
                 ],
             ),
-            patch("gephi_observer.build_gephi_layout_plan", return_value=plan),
-            patch("gephi_observer._append_gephi_bridge_command"),
+            patch("network.gephi_observer.build_gephi_layout_plan", return_value=plan),
+            patch("network.gephi_observer._append_gephi_bridge_command"),
             patch(
-                "gephi_observer._wait_for_gephi_command",
+                "network.gephi_observer._wait_for_gephi_command",
                 return_value={
                     "type": "command_completed",
                     "result": {
@@ -4649,8 +4649,8 @@ class GephiLiveLifecycleTests(unittest.TestCase):
                     },
                 },
             ),
-            patch("gephi_observer.persist_gephi_session_state") as persist,
-            patch("gephi_observer.write_json"),
+            patch("network.gephi_observer.persist_gephi_session_state") as persist,
+            patch("network.gephi_observer.write_json"),
         ):
             result = execute_live_gephi_layout_edit(
                 "Apply ForceAtlas2 and run 500 iterations",
@@ -4723,26 +4723,26 @@ class GephiLiveLifecycleTests(unittest.TestCase):
             },
         }
         with (
-            patch("gephi_observer.reconcile_active_gephi_session", return_value={"active": True}),
-            patch("gephi_observer.read_active_gephi_session", return_value=active),
+            patch("network.gephi_observer.reconcile_active_gephi_session", return_value={"active": True}),
+            patch("network.gephi_observer.read_active_gephi_session", return_value=active),
             patch(
-                "gephi_observer.capture_live_gephi_checkpoint",
+                "network.gephi_observer.capture_live_gephi_checkpoint",
                 side_effect=[
                     {"ok": True, "live": True, "checkpoint_id": "before", "session": before_session},
                     {"ok": True, "live": True, "checkpoint_id": "after", "session": after_session},
                 ],
             ),
-            patch("gephi_observer.load_gephi_visualization_seed", return_value=preset),
-            patch("gephi_observer._append_gephi_bridge_command") as append_command,
+            patch("network.gephi_observer.load_gephi_visualization_seed", return_value=preset),
+            patch("network.gephi_observer._append_gephi_bridge_command") as append_command,
             patch(
-                "gephi_observer._wait_for_gephi_command",
+                "network.gephi_observer._wait_for_gephi_command",
                 return_value={
                     "type": "command_completed",
                     "result": {"changed_nodes": 3, "changed_edges": 2},
                 },
             ),
-            patch("gephi_observer.persist_gephi_session_state") as persist,
-            patch("gephi_observer.write_json"),
+            patch("network.gephi_observer.persist_gephi_session_state") as persist,
+            patch("network.gephi_observer.write_json"),
         ):
             result = execute_live_gephi_visualization_seed(42)
 
@@ -4778,25 +4778,25 @@ class GephiLiveLifecycleTests(unittest.TestCase):
             "command_path": "/tmp/gephi-live-undo/commands.jsonl",
         }
         with (
-            patch("gephi_observer.reconcile_active_gephi_session", return_value={"active": True}),
-            patch("gephi_observer.read_active_gephi_session", return_value=active),
+            patch("network.gephi_observer.reconcile_active_gephi_session", return_value={"active": True}),
+            patch("network.gephi_observer.read_active_gephi_session", return_value=active),
             patch(
-                "gephi_observer.capture_live_gephi_checkpoint",
+                "network.gephi_observer.capture_live_gephi_checkpoint",
                 side_effect=[
                     {"ok": True, "live": True, "checkpoint_id": "before", "session": session},
                     {"ok": True, "live": True, "checkpoint_id": "after", "session": session},
                 ],
             ),
-            patch("gephi_observer._append_gephi_bridge_command") as append_command,
+            patch("network.gephi_observer._append_gephi_bridge_command") as append_command,
             patch(
-                "gephi_observer._wait_for_gephi_command",
+                "network.gephi_observer._wait_for_gephi_command",
                 return_value={
                     "type": "command_completed",
                     "result": {"restored_nodes": 3, "restored_edges": 2},
                 },
             ),
-            patch("gephi_observer.persist_gephi_session_state"),
-            patch("gephi_observer.write_json"),
+            patch("network.gephi_observer.persist_gephi_session_state"),
+            patch("network.gephi_observer.write_json"),
         ):
             result = execute_live_gephi_appearance_edit(
                 "restore the previous coloring",
@@ -5264,7 +5264,7 @@ class GephiLiveLifecycleTests(unittest.TestCase):
             patch("cli.resolve_gephi_case_request", return_value=None),
             patch("cli.record_semantic_route_decision"),
             patch(
-                "gephi_observer.plan_gephi_actions_with_llm",
+                "network.gephi_observer.plan_gephi_actions_with_llm",
                 return_value=(llm_plan, "LLM (test)"),
             ) as planner,
             patch("cli.command_gephi_layout") as layout,
@@ -5556,10 +5556,10 @@ class GephiLiveLifecycleTests(unittest.TestCase):
         }
         active = {"session_id": "gephi-active"}
         with (
-            patch("gephi_observer.write_json"),
-            patch("gephi_observer.read_active_gephi_session", return_value=active),
-            patch("gephi_observer._write_active_gephi_session") as write_active,
-            patch("gephi_observer.sync_gephi_session_log"),
+            patch("network.gephi_observer.write_json"),
+            patch("network.gephi_observer.read_active_gephi_session", return_value=active),
+            patch("network.gephi_observer._write_active_gephi_session") as write_active,
+            patch("network.gephi_observer.sync_gephi_session_log"),
         ):
             persist_gephi_session_state(session)
 
@@ -6012,18 +6012,18 @@ class GephiLiveLifecycleTests(unittest.TestCase):
                 "semantic_observations": [],
             }
             with (
-                patch("gephi_observer.GEPHI_ACTIVE_SESSION", active_path),
-                patch("gephi_observer.GEPHI_SESSION", session_path),
+                patch("network.gephi_observer.GEPHI_ACTIVE_SESSION", active_path),
+                patch("network.gephi_observer.GEPHI_SESSION", session_path),
                 patch(
-                    "gephi_observer.reconcile_active_gephi_session",
+                    "network.gephi_observer.reconcile_active_gephi_session",
                     return_value={"ok": True, "active": True},
                 ),
                 patch(
-                    "gephi_observer._wait_for_gephi_command",
+                    "network.gephi_observer._wait_for_gephi_command",
                     return_value={"type": "command_completed"},
                 ),
                 patch(
-                    "gephi_observer._materialize_active_gephi_session",
+                    "network.gephi_observer._materialize_active_gephi_session",
                     return_value=materialized,
                 ),
             ):
@@ -6049,13 +6049,13 @@ class GephiLiveLifecycleTests(unittest.TestCase):
         }
         finalized = {"ok": True, "finalized": True, "session": {"session_id": "gephi-live-test"}}
         with (
-            patch("gephi_observer.read_active_gephi_session", return_value=active),
+            patch("network.gephi_observer.read_active_gephi_session", return_value=active),
             patch(
-                "gephi_observer.read_bridge_events",
+                "network.gephi_observer.read_bridge_events",
                 return_value=[{"type": "bridge_stopped"}],
             ),
             patch(
-                "gephi_observer.finalize_active_gephi_session",
+                "network.gephi_observer.finalize_active_gephi_session",
                 return_value=finalized,
             ) as finalize,
         ):
@@ -6077,12 +6077,12 @@ class GephiLiveLifecycleTests(unittest.TestCase):
             "session": {"session_id": "gephi-live-test"},
         }
         with (
-            patch("gephi_observer.read_active_gephi_session", return_value=active),
-            patch("gephi_observer.read_bridge_events", return_value=[]),
-            patch("gephi_observer.is_gephi_running", return_value=True),
-            patch("gephi_observer.has_visible_gephi_window", return_value=False),
+            patch("network.gephi_observer.read_active_gephi_session", return_value=active),
+            patch("network.gephi_observer.read_bridge_events", return_value=[]),
+            patch("network.gephi_observer.is_gephi_running", return_value=True),
+            patch("network.gephi_observer.has_visible_gephi_window", return_value=False),
             patch(
-                "gephi_observer.finalize_active_gephi_session",
+                "network.gephi_observer.finalize_active_gephi_session",
                 return_value=finalized,
             ) as finalize,
         ):
@@ -6103,11 +6103,11 @@ class GephiLiveLifecycleTests(unittest.TestCase):
                 "readiness": {"verified": True},
             }
             with (
-                patch("gephi_observer.read_active_gephi_session", return_value=active),
-                patch("gephi_observer.read_bridge_events", return_value=[]),
-                patch("gephi_observer.is_gephi_running") as running,
-                patch("gephi_observer.has_visible_gephi_window") as visible,
-                patch("gephi_observer.finalize_active_gephi_session") as finalize,
+                patch("network.gephi_observer.read_active_gephi_session", return_value=active),
+                patch("network.gephi_observer.read_bridge_events", return_value=[]),
+                patch("network.gephi_observer.is_gephi_running") as running,
+                patch("network.gephi_observer.has_visible_gephi_window") as visible,
+                patch("network.gephi_observer.finalize_active_gephi_session") as finalize,
             ):
                 result = reconcile_active_gephi_session()
 
@@ -6127,16 +6127,16 @@ class GephiLiveLifecycleTests(unittest.TestCase):
                 "heartbeat_path": str(heartbeat),
             }
             with (
-                patch("gephi_observer.read_active_gephi_session", return_value=active),
+                patch("network.gephi_observer.read_active_gephi_session", return_value=active),
                 patch(
-                    "gephi_observer.read_bridge_events",
+                    "network.gephi_observer.read_bridge_events",
                     return_value=[
                         {"type": "bridge_started"},
                         {"type": "bridge_stopped"},
                         {"type": "bridge_started"},
                     ],
                 ),
-                patch("gephi_observer.finalize_active_gephi_session") as finalize,
+                patch("network.gephi_observer.finalize_active_gephi_session") as finalize,
             ):
                 result = reconcile_active_gephi_session()
 
@@ -6157,14 +6157,14 @@ class GephiLiveLifecycleTests(unittest.TestCase):
                 "heartbeat_path": str(heartbeat),
             }
             with (
-                patch("gephi_observer.read_active_gephi_session", return_value=active),
+                patch("network.gephi_observer.read_active_gephi_session", return_value=active),
                 patch(
-                    "gephi_observer.read_bridge_events",
+                    "network.gephi_observer.read_bridge_events",
                     return_value=[
                         {"type": "bridge_stopped", "time": stopped_at}
                     ],
                 ),
-                patch("gephi_observer.finalize_active_gephi_session") as finalize,
+                patch("network.gephi_observer.finalize_active_gephi_session") as finalize,
             ):
                 result = reconcile_active_gephi_session()
 
@@ -6180,11 +6180,11 @@ class GephiLiveLifecycleTests(unittest.TestCase):
             "readiness": {"verified": True},
         }
         with (
-            patch("gephi_observer.read_active_gephi_session", return_value=active),
-            patch("gephi_observer.read_bridge_events", return_value=[]),
-            patch("gephi_observer.is_gephi_running", return_value=None),
-            patch("gephi_observer.has_visible_gephi_window") as visible,
-            patch("gephi_observer.finalize_active_gephi_session") as finalize,
+            patch("network.gephi_observer.read_active_gephi_session", return_value=active),
+            patch("network.gephi_observer.read_bridge_events", return_value=[]),
+            patch("network.gephi_observer.is_gephi_running", return_value=None),
+            patch("network.gephi_observer.has_visible_gephi_window") as visible,
+            patch("network.gephi_observer.finalize_active_gephi_session") as finalize,
         ):
             result = reconcile_active_gephi_session()
 
@@ -6205,11 +6205,11 @@ class GephiLiveLifecycleTests(unittest.TestCase):
                 "readiness": {"verified": True},
             }
             with (
-                patch("gephi_observer.read_active_gephi_session", return_value=active),
-                patch("gephi_observer.read_bridge_events", return_value=[]),
-                patch("gephi_observer.is_gephi_running", return_value=True),
-                patch("gephi_observer.has_visible_gephi_window", return_value=False),
-                patch("gephi_observer.finalize_active_gephi_session") as finalize,
+                patch("network.gephi_observer.read_active_gephi_session", return_value=active),
+                patch("network.gephi_observer.read_bridge_events", return_value=[]),
+                patch("network.gephi_observer.is_gephi_running", return_value=True),
+                patch("network.gephi_observer.has_visible_gephi_window", return_value=False),
+                patch("network.gephi_observer.finalize_active_gephi_session") as finalize,
             ):
                 result = reconcile_active_gephi_session()
 
@@ -6231,10 +6231,10 @@ class GephiLiveLifecycleTests(unittest.TestCase):
                 "dataset": {"label": "Small test graph"},
             }
             with (
-                patch("gephi_observer.GEPHI_ACTIVE_SESSION", active_path),
-                patch("gephi_observer.GEPHI_NOTIFICATIONS", notification_path),
+                patch("network.gephi_observer.GEPHI_ACTIVE_SESSION", active_path),
+                patch("network.gephi_observer.GEPHI_NOTIFICATIONS", notification_path),
                 patch(
-                    "gephi_observer._materialize_active_gephi_session",
+                    "network.gephi_observer._materialize_active_gephi_session",
                     return_value=session,
                 ),
             ):
@@ -6264,8 +6264,8 @@ class GephiLiveLifecycleTests(unittest.TestCase):
                 encoding="utf-8",
             )
             with (
-                patch("gephi_observer.GEPHI_SESSION", current_path),
-                patch("gephi_observer.GEPHI_SESSIONS_DIR", root / "sessions"),
+                patch("network.gephi_observer.GEPHI_SESSION", current_path),
+                patch("network.gephi_observer.GEPHI_SESSIONS_DIR", root / "sessions"),
             ):
                 records = read_gephi_history_sessions(history_path)
 

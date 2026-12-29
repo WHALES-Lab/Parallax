@@ -87,7 +87,7 @@ edge state matches that mapping with sufficient confidence.
 ## Build
 
 ```bash
-python3 gephi_bridge_plugin/build_install.py --build-only
+python3 network/gephi_bridge_plugin/build_install.py --build-only
 ```
 
 Remove `--build-only` to install the module into the current Gephi 0.11 user

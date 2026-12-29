@@ -5,9 +5,9 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from academic_synthesis import validate_prose, write_academic_synthesis
-from local_llm import analyze_literature_organization_with_claude
-from literature_corpus import apply_literature_section_plan
+from literature.academic_synthesis import validate_prose, write_academic_synthesis
+from core.local_llm import analyze_literature_organization_with_claude
+from literature.literature_corpus import apply_literature_section_plan
 from tests.test_academic_synthesis import sample_review_and_selection, add_second_direct_paper
 
 
@@ -25,7 +25,7 @@ class FlexibleStructureTests(unittest.TestCase):
             'focus': 'Connect the annotated mechanisms of retaining context.',
             'paper_ids': ['P001'],
         }], 'rationale': 'The annotations motivate continuity as the organizing argument.'}
-        with patch('local_llm.claude_generate', return_value=(json.dumps(payload), 'test')) as generate:
+        with patch('core.local_llm.claude_generate', return_value=(json.dumps(payload), 'test')) as generate:
             plan, _ = analyze_literature_organization_with_claude('Organize my annotations.', papers)
         self.assertEqual(len(plan['sections']), 1)
         prompt = generate.call_args.args[0]
@@ -36,14 +36,14 @@ class FlexibleStructureTests(unittest.TestCase):
         self.assertEqual(records[0]['annotations'][-1]['page'], '8')
         self.assertEqual(records[0]['annotations'][-1]['excerpt'], excerpt + 'End of annotation 8.')
         review, _ = sample_review_and_selection()
-        with patch('literature_corpus.write_review_state'), patch('literature_corpus.append_review_event'):
+        with patch('literature.literature_corpus.write_review_state'), patch('literature.literature_corpus.append_review_event'):
             assignments = apply_literature_section_plan(review, plan['sections'], instruction='Organize my annotations.')
         self.assertEqual(len(assignments), 1)
 
     def test_four_sections_is_a_preference_and_explicit_six_are_preserved(self):
         payload = {'sections': [{'title': f'Supported Theme {i}', 'paper_ids': ['P001']}
                                 for i in range(6)]}
-        with patch('local_llm.claude_generate', return_value=(json.dumps(payload), 'test')):
+        with patch('core.local_llm.claude_generate', return_value=(json.dumps(payload), 'test')):
             plan, _ = analyze_literature_organization_with_claude(
                 'Use these six distinct sections.', [{'id': 'P001', 'title': 'Study'}])
         self.assertEqual(len(plan['sections']), 6)
@@ -67,7 +67,7 @@ class FlexibleStructureTests(unittest.TestCase):
                           for c in plan['sections'][0]['claims']],
         }]}]}
         with tempfile.TemporaryDirectory() as folder, patch(
-            'academic_synthesis.run_claude_json', side_effect=[(plan, 'test writer'), (prose, 'test writer')]
+            'literature.academic_synthesis.run_claude_json', side_effect=[(plan, 'test writer'), (prose, 'test writer')]
         ) as generate:
             result = write_academic_synthesis(review, selection, Path(folder)/'related-work.md')
             self.assertTrue(result['prose_completed'], result['writer_errors'])

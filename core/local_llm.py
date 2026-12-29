@@ -24,7 +24,7 @@ def load_project_env(path: str | Path | None = None) -> Path:
     env_path = Path(
         path
         or os.environ.get("CLI_ENV_FILE")
-        or Path(__file__).resolve().parent / ".env"
+        or Path(__file__).resolve().parents[1] / ".env"
     ).expanduser()
     if not env_path.exists():
         return env_path

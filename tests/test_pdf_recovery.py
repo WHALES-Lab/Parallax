@@ -12,7 +12,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import cli
-from paper_pdf_recovery import (
+from literature.paper_pdf_recovery import (
     alternate_pdf_candidates,
     arxiv_pdf_candidates,
     captured_pdf_candidates,
@@ -133,8 +133,8 @@ class PdfRecoveryTests(unittest.TestCase):
             "application/json",
         )
         with (
-            patch("paper_pdf_recovery.urllib.request.urlopen", return_value=response),
-            patch("paper_pdf_recovery._CROSSREF_LAST_REQUEST_AT", 0.0),
+            patch("literature.paper_pdf_recovery.urllib.request.urlopen", return_value=response),
+            patch("literature.paper_pdf_recovery._CROSSREF_LAST_REQUEST_AT", 0.0),
         ):
             result = crossref_doi_candidates(
                 {
@@ -168,11 +168,11 @@ class PdfRecoveryTests(unittest.TestCase):
         ]
         with (
             patch(
-                "paper_pdf_recovery.captured_pdf_candidates",
+                "literature.paper_pdf_recovery.captured_pdf_candidates",
                 return_value=candidates,
             ),
             patch(
-                "paper_pdf_recovery.rank_pdf_candidates_with_claude",
+                "literature.paper_pdf_recovery.rank_pdf_candidates_with_claude",
                 return_value=(
                     {
                         "ordered_urls": ["https://two.example/paper.pdf"],
@@ -198,15 +198,15 @@ class PdfRecoveryTests(unittest.TestCase):
                 ),
             ),
             patch(
-                "paper_pdf_recovery.semantic_scholar_pdf_candidates",
+                "literature.paper_pdf_recovery.semantic_scholar_pdf_candidates",
                 return_value={"candidates": [], "status": "test", "lookup": "doi"},
             ),
             patch(
-                "paper_pdf_recovery.arxiv_pdf_candidates",
+                "literature.paper_pdf_recovery.arxiv_pdf_candidates",
                 return_value={"candidates": [], "status": "test", "lookup": "title"},
             ),
             patch(
-                "paper_pdf_recovery.crossref_doi_candidates",
+                "literature.paper_pdf_recovery.crossref_doi_candidates",
                 return_value={"matched_records": [], "status": "test"},
             ),
         ):
@@ -239,22 +239,22 @@ class PdfRecoveryTests(unittest.TestCase):
 
         with (
             patch(
-                "paper_pdf_recovery.arxiv_pdf_candidates",
+                "literature.paper_pdf_recovery.arxiv_pdf_candidates",
                 side_effect=lambda _paper: resolved("arxiv"),
             ),
             patch(
-                "paper_pdf_recovery.semantic_scholar_pdf_candidates",
+                "literature.paper_pdf_recovery.semantic_scholar_pdf_candidates",
                 side_effect=lambda _paper: resolved("semantic_scholar"),
             ),
             patch(
-                "paper_pdf_recovery.unpaywall_pdf_candidates",
+                "literature.paper_pdf_recovery.unpaywall_pdf_candidates",
                 side_effect=lambda _paper: resolved("unpaywall"),
             ),
             patch(
-                "paper_pdf_recovery.crossref_doi_candidates",
+                "literature.paper_pdf_recovery.crossref_doi_candidates",
                 side_effect=lambda _paper: resolved("crossref"),
             ),
-            patch("paper_pdf_recovery.rank_pdf_candidates_with_claude") as claude,
+            patch("literature.paper_pdf_recovery.rank_pdf_candidates_with_claude") as claude,
         ):
             result = alternate_pdf_candidates(
                 {"title": "Concurrent Resolver Paper"},
@@ -267,15 +267,15 @@ class PdfRecoveryTests(unittest.TestCase):
     def test_strict_semantic_match_supplies_doi_to_unpaywall(self) -> None:
         with (
             patch(
-                "paper_pdf_recovery.captured_pdf_candidates",
+                "literature.paper_pdf_recovery.captured_pdf_candidates",
                 return_value=[],
             ),
             patch(
-                "paper_pdf_recovery.arxiv_pdf_candidates",
+                "literature.paper_pdf_recovery.arxiv_pdf_candidates",
                 return_value={"candidates": [], "status": "ok", "lookup": "title"},
             ),
             patch(
-                "paper_pdf_recovery.semantic_scholar_pdf_candidates",
+                "literature.paper_pdf_recovery.semantic_scholar_pdf_candidates",
                 return_value={
                     "candidates": [],
                     "status": "title: ok",
@@ -286,11 +286,11 @@ class PdfRecoveryTests(unittest.TestCase):
                 },
             ),
             patch(
-                "paper_pdf_recovery.crossref_doi_candidates",
+                "literature.paper_pdf_recovery.crossref_doi_candidates",
                 return_value={"matched_records": [], "status": "ok"},
             ),
             patch(
-                "paper_pdf_recovery.unpaywall_pdf_candidates",
+                "literature.paper_pdf_recovery.unpaywall_pdf_candidates",
                 side_effect=[
                     {"candidates": [], "status": "missing DOI", "lookup": "none"},
                     {
@@ -331,13 +331,13 @@ class PdfRecoveryTests(unittest.TestCase):
 
     def test_strict_crossref_match_supplies_doi_to_unpaywall(self) -> None:
         with (
-            patch("paper_pdf_recovery.captured_pdf_candidates", return_value=[]),
+            patch("literature.paper_pdf_recovery.captured_pdf_candidates", return_value=[]),
             patch(
-                "paper_pdf_recovery.arxiv_pdf_candidates",
+                "literature.paper_pdf_recovery.arxiv_pdf_candidates",
                 return_value={"candidates": [], "status": "ok", "lookup": "title"},
             ),
             patch(
-                "paper_pdf_recovery.semantic_scholar_pdf_candidates",
+                "literature.paper_pdf_recovery.semantic_scholar_pdf_candidates",
                 return_value={
                     "candidates": [],
                     "matched_records": [],
@@ -346,7 +346,7 @@ class PdfRecoveryTests(unittest.TestCase):
                 },
             ),
             patch(
-                "paper_pdf_recovery.crossref_doi_candidates",
+                "literature.paper_pdf_recovery.crossref_doi_candidates",
                 return_value={
                     "matched_records": [
                         {"doi": "10.1234/crossref", "match_score": 0.99}
@@ -355,7 +355,7 @@ class PdfRecoveryTests(unittest.TestCase):
                 },
             ),
             patch(
-                "paper_pdf_recovery.unpaywall_pdf_candidates",
+                "literature.paper_pdf_recovery.unpaywall_pdf_candidates",
                 side_effect=[
                     {"candidates": [], "status": "missing DOI", "lookup": "none"},
                     {
@@ -390,7 +390,7 @@ class PdfRecoveryTests(unittest.TestCase):
         )
 
     def test_arxiv_identifier_resolves_without_api_search(self) -> None:
-        with patch("paper_pdf_recovery.arxiv_request_atom") as request:
+        with patch("literature.paper_pdf_recovery.arxiv_request_atom") as request:
             result = arxiv_pdf_candidates(
                 {
                     "title": "Interaction History",
@@ -408,7 +408,7 @@ class PdfRecoveryTests(unittest.TestCase):
 
     def test_acm_doi_is_not_misread_as_arxiv_identifier(self) -> None:
         with patch(
-            "paper_pdf_recovery.arxiv_request_atom",
+            "literature.paper_pdf_recovery.arxiv_request_atom",
             return_value=(b"", "no matching arXiv record"),
         ) as request_atom:
             result = arxiv_pdf_candidates(
@@ -499,7 +499,7 @@ class PdfRecoveryTests(unittest.TestCase):
             return atom, "ok"
 
         with patch(
-            "paper_pdf_recovery.arxiv_request_atom",
+            "literature.paper_pdf_recovery.arxiv_request_atom",
             side_effect=fake_request,
         ):
             result = arxiv_pdf_candidates(
@@ -539,7 +539,7 @@ class PdfRecoveryTests(unittest.TestCase):
             )
 
         with patch(
-            "paper_pdf_recovery.semantic_scholar_request_json",
+            "literature.paper_pdf_recovery.semantic_scholar_request_json",
             side_effect=fake_request,
         ):
             result = semantic_scholar_pdf_candidates(
@@ -583,7 +583,7 @@ class PdfRecoveryTests(unittest.TestCase):
             ]
         }
         with patch(
-            "paper_pdf_recovery.semantic_scholar_request_json",
+            "literature.paper_pdf_recovery.semantic_scholar_request_json",
             side_effect=[(doi_record, "ok"), (title_record, "ok")],
         ) as request:
             result = semantic_scholar_pdf_candidates(
@@ -623,7 +623,7 @@ class PdfRecoveryTests(unittest.TestCase):
         with (
             patch.dict(os.environ, {"UNPAYWALL_EMAIL": "researcher@example.edu"}),
             patch(
-                "paper_pdf_recovery.urllib.request.urlopen",
+                "literature.paper_pdf_recovery.urllib.request.urlopen",
                 return_value=response,
             ) as urlopen,
         ):
@@ -660,7 +660,7 @@ class PdfRecoveryTests(unittest.TestCase):
         with (
             patch.dict(os.environ, {"UNPAYWALL_EMAIL": "researcher@example.edu"}),
             patch(
-                "paper_pdf_recovery.urllib.request.urlopen",
+                "literature.paper_pdf_recovery.urllib.request.urlopen",
                 return_value=response,
             ),
         ):
@@ -674,7 +674,7 @@ class PdfRecoveryTests(unittest.TestCase):
     def test_pdf_access_preflight_requires_joint_negative_evidence(self) -> None:
         with (
             patch(
-                "paper_pdf_recovery.semantic_scholar_pdf_candidates",
+                "literature.paper_pdf_recovery.semantic_scholar_pdf_candidates",
                 return_value={
                     "candidates": [],
                     "status": "doi: ok; title: ok",
@@ -682,7 +682,7 @@ class PdfRecoveryTests(unittest.TestCase):
                 },
             ),
             patch(
-                "paper_pdf_recovery.unpaywall_pdf_candidates",
+                "literature.paper_pdf_recovery.unpaywall_pdf_candidates",
                 return_value={
                     "candidates": [],
                     "status": "ok",
@@ -701,7 +701,7 @@ class PdfRecoveryTests(unittest.TestCase):
     def test_pdf_access_preflight_keeps_unknown_and_resolvable_results(self) -> None:
         with (
             patch(
-                "paper_pdf_recovery.semantic_scholar_pdf_candidates",
+                "literature.paper_pdf_recovery.semantic_scholar_pdf_candidates",
                 return_value={
                     "candidates": [],
                     "matched_records": [],
@@ -709,10 +709,10 @@ class PdfRecoveryTests(unittest.TestCase):
                 },
             ) as semantic,
             patch(
-                "paper_pdf_recovery.crossref_doi_candidates",
+                "literature.paper_pdf_recovery.crossref_doi_candidates",
                 return_value={"matched_records": [], "status": "ok"},
             ),
-            patch("paper_pdf_recovery.unpaywall_pdf_candidates") as unpaywall,
+            patch("literature.paper_pdf_recovery.unpaywall_pdf_candidates") as unpaywall,
         ):
             unknown = preflight_pdf_access({"title": "Paper Without DOI"})
         self.assertEqual(unknown["status"], "unknown")
@@ -721,7 +721,7 @@ class PdfRecoveryTests(unittest.TestCase):
 
         with (
             patch(
-                "paper_pdf_recovery.semantic_scholar_pdf_candidates",
+                "literature.paper_pdf_recovery.semantic_scholar_pdf_candidates",
                 return_value={
                     "candidates": [
                         {"url": "https://repository.example.edu/paper.pdf"}
@@ -730,11 +730,11 @@ class PdfRecoveryTests(unittest.TestCase):
                 },
             ),
             patch(
-                "paper_pdf_recovery.crossref_doi_candidates",
+                "literature.paper_pdf_recovery.crossref_doi_candidates",
                 return_value={"matched_records": [], "status": "ok"},
             ),
             patch(
-                "paper_pdf_recovery.unpaywall_pdf_candidates",
+                "literature.paper_pdf_recovery.unpaywall_pdf_candidates",
                 return_value={
                     "candidates": [],
                     "status": "ok",
@@ -751,7 +751,7 @@ class PdfRecoveryTests(unittest.TestCase):
     def test_pdf_access_preflight_recovers_doi_before_confirming_no_pdf(self) -> None:
         with (
             patch(
-                "paper_pdf_recovery.semantic_scholar_pdf_candidates",
+                "literature.paper_pdf_recovery.semantic_scholar_pdf_candidates",
                 return_value={
                     "candidates": [],
                     "matched_records": [
@@ -767,11 +767,11 @@ class PdfRecoveryTests(unittest.TestCase):
                 },
             ),
             patch(
-                "paper_pdf_recovery.crossref_doi_candidates",
+                "literature.paper_pdf_recovery.crossref_doi_candidates",
                 return_value={"matched_records": [], "status": "ok"},
             ),
             patch(
-                "paper_pdf_recovery.unpaywall_pdf_candidates",
+                "literature.paper_pdf_recovery.unpaywall_pdf_candidates",
                 return_value={
                     "candidates": [],
                     "status": "ok",
@@ -807,7 +807,7 @@ class PdfRecoveryTests(unittest.TestCase):
             ]
         }
         with patch(
-            "paper_pdf_recovery.semantic_scholar_request_json",
+            "literature.paper_pdf_recovery.semantic_scholar_request_json",
             return_value=(payload, "ok"),
         ):
             result = semantic_scholar_pdf_candidates(
@@ -827,14 +827,14 @@ class PdfRecoveryTests(unittest.TestCase):
     def test_semantic_scholar_requests_share_one_second_rate_limit(self) -> None:
         with (
             patch(
-                "semantic_scholar_client._LAST_REQUEST_AT",
+                "literature.semantic_scholar_client._LAST_REQUEST_AT",
                 100.0,
             ),
             patch(
-                "semantic_scholar_client.time.monotonic",
+                "literature.semantic_scholar_client.time.monotonic",
                 side_effect=[100.25, 101.05],
             ),
-            patch("semantic_scholar_client.time.sleep") as sleep,
+            patch("literature.semantic_scholar_client.time.sleep") as sleep,
         ):
             wait_for_semantic_scholar_request_slot()
 
@@ -856,7 +856,7 @@ class PdfRecoveryTests(unittest.TestCase):
             ]
         }
         with patch(
-            "paper_pdf_recovery.semantic_scholar_request_json",
+            "literature.paper_pdf_recovery.semantic_scholar_request_json",
             return_value=(payload, "ok"),
         ):
             result = semantic_scholar_pdf_candidates(
@@ -874,7 +874,7 @@ class PdfRecoveryTests(unittest.TestCase):
         semantic_url = "https://pdfs.semanticscholar.org/ab/matched.pdf"
         with (
             patch(
-                "paper_pdf_recovery.captured_pdf_candidates",
+                "literature.paper_pdf_recovery.captured_pdf_candidates",
                 return_value=[
                     {
                         "url": "https://failed.example/paper.pdf",
@@ -887,7 +887,7 @@ class PdfRecoveryTests(unittest.TestCase):
                 ],
             ),
             patch(
-                "paper_pdf_recovery.semantic_scholar_pdf_candidates",
+                "literature.paper_pdf_recovery.semantic_scholar_pdf_candidates",
                 return_value={
                     "status": "ok",
                     "lookup": "doi",
@@ -904,15 +904,15 @@ class PdfRecoveryTests(unittest.TestCase):
                 },
             ),
             patch(
-                "paper_pdf_recovery.rank_pdf_candidates_with_claude",
+                "literature.paper_pdf_recovery.rank_pdf_candidates_with_claude",
                 return_value=(None, "Claude unavailable (test)"),
             ),
             patch(
-                "paper_pdf_recovery.arxiv_pdf_candidates",
+                "literature.paper_pdf_recovery.arxiv_pdf_candidates",
                 return_value={"candidates": [], "status": "test", "lookup": "title"},
             ),
             patch(
-                "paper_pdf_recovery.crossref_doi_candidates",
+                "literature.paper_pdf_recovery.crossref_doi_candidates",
                 return_value={"matched_records": [], "status": "test"},
             ),
         ):

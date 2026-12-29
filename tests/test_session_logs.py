@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from session_logs import (
+from core.session_logs import (
     append_chat_turn,
     sync_gephi_session_log,
     sync_literature_session_log,

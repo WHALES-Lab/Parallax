@@ -39,12 +39,12 @@ try:
 except ImportError:
     _WINDOWS_CONSOLE = None
 
-from decision_verification import reconcile_label_decision
-from terminal_figures import append_terminal_figure
-from gephi_selection_output import write_selection_artifacts, node_data_markdown, neighbor_markdown
-from gephi_comparison import ComparisonUnavailable
-from evidence_package import EvidencePackageBudgetError
-from gephi_observer import (
+from core.decision_verification import reconcile_label_decision
+from core.terminal_figures import append_terminal_figure
+from network.gephi_selection_output import write_selection_artifacts, node_data_markdown, neighbor_markdown
+from network.gephi_comparison import ComparisonUnavailable
+from core.evidence_package import EvidencePackageBudgetError
+from network.gephi_observer import (
     GEPHI_SESSION,
     assess_gephi_transfer_materiality,
     assess_gephi_grounding_sufficiency,
@@ -90,14 +90,14 @@ from gephi_observer import (
     write_grounded_gephi_answer_artifact,
     write_scoped_gephi_analysis,
 )
-from gephi_cases import (
+from network.gephi_cases import (
     is_gephi_network_comparison,
     gephi_display_text,
     gephi_case_metadata_for_path,
     requested_gephi_visualization_seed,
     resolve_gephi_case_request,
 )
-from literature_review import (
+from literature.literature_review import (
     active_literature_episodes,
     LIT_REVIEW_SESSIONS,
     LIT_REVIEW_STATE,
@@ -167,7 +167,7 @@ from literature_review import (
     paper_scope_relevance_prior,
     paper_reading_completion,
 )
-from local_llm import (
+from core.local_llm import (
     analyze_annotation_color_semantics_with_claude,
     analyze_corpus_task_framing_with_claude,
     answer_gephi_question_with_claude,
@@ -180,8 +180,8 @@ from local_llm import (
     summarize_web_events_with_claude,
     summarize_literature_checkpoint_diff_with_claude,
 )
-from paper_pdf_recovery import alternate_pdf_candidates, verify_downloaded_pdf_identity
-from literature_corpus import (
+from literature.paper_pdf_recovery import alternate_pdf_candidates, verify_downloaded_pdf_identity
+from literature.literature_corpus import (
     DEFAULT_LITERATURE_CORPUS_DIR,
     active_corpus_record,
     apply_corpus_citation_decisions,
@@ -191,7 +191,7 @@ from literature_corpus import (
     refresh_local_pdf_identity,
     synthesis_citation_range_paper_ids,
 )
-from platform_runtime import (
+from core.platform_runtime import (
     ZOTERO_PROCESS_NAMES,
     choose_file,
     launch_application,
@@ -203,23 +203,23 @@ from platform_runtime import (
     process_running,
     resolve_zotero_application,
 )
-from semantic_scholar_client import request_json as semantic_scholar_request_json
-from academic_synthesis import (
+from literature.semantic_scholar_client import request_json as semantic_scholar_request_json
+from literature.academic_synthesis import (
     paper_has_annotations,
     synthesis_bibliography_papers,
     write_academic_synthesis,
     write_academic_synthesis_revision,
     write_synthesis_bibliography,
 )
-from citation_outputs import LATEX_COMMANDS, normalize_style
-from citation_metadata import resolve_review_metadata
-from session_logs import (
+from literature.citation_outputs import LATEX_COMMANDS, normalize_style
+from literature.citation_metadata import resolve_review_metadata
+from core.session_logs import (
     append_chat_turn,
     clean_terminal_text,
     sync_gephi_session_log,
     sync_literature_session_log,
 )
-from evidence_adjudication import (
+from literature.evidence_adjudication import (
     adjudicate_papers,
     adjudicate_selection,
     concise_paper_reason,
@@ -227,7 +227,7 @@ from evidence_adjudication import (
     reconcile_paper_annotation_decisions,
     set_user_override,
 )
-from task_semantics import (
+from core.task_semantics import (
     build_task_frame,
     classify_semantic_relation,
     evolve_task_state,
@@ -239,8 +239,8 @@ from task_semantics import (
     route_external_app_need,
     semantic_similarity,
 )
-from literature_request import clean_literature_scope, normalize_research_spelling, publication_year_range
-from web_context import (
+from literature.literature_request import clean_literature_scope, normalize_research_spelling, publication_year_range
+from literature.web_context import (
     LATEST_WEB_MEMORY,
     LATEST_WEB_SESSION,
     build_semantic_memory,
@@ -249,13 +249,13 @@ from web_context import (
     summarize_web_events,
     write_web_memory,
 )
-from web_observer import (
+from literature.web_observer import (
     observe_target,
     scholarly_pdf_links_from_html,
     start_observed_target_background,
 )
-from pdf_bridge import PDF_BRIDGE_DIR, annotation_identity, begin_pdf_read_session, finish_pdf_read_session, read_zotero_pdf_annotations, diff_zotero_pdf_annotation_snapshots, write_controlled_pdf_reader
-from zotero_bridge import (
+from literature.pdf_bridge import PDF_BRIDGE_DIR, annotation_identity, begin_pdf_read_session, finish_pdf_read_session, read_zotero_pdf_annotations, diff_zotero_pdf_annotation_snapshots, write_controlled_pdf_reader
+from literature.zotero_bridge import (
     ZOTERO_IMPORT_INBOX,
     cleanup_zotero_import_manifests,
     clear_import_requests,
@@ -5082,7 +5082,7 @@ def review_search_query_setup(review: dict[str, Any]) -> int | None:
                 elif item:
                     terms.append(item)
             if terms:
-                from literature_review import add_query_expansions
+                from literature.literature_review import add_query_expansions
 
                 add_query_expansions(review, terms)
                 write_review_state(review)

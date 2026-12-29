@@ -1,6 +1,6 @@
 <div align="center">
 
-# Parallax
+<a href="https://whales-lab.github.io/parallax-homepage/"><img src="docs/assets/parallax.svg" width="340" alt="Parallax"></a>
 
 **Bring what you highlight in Zotero and select in Gephi into the conversation.**
 
@@ -8,7 +8,7 @@
 [![Python](https://img.shields.io/badge/Python-3.11%2B-346B99.svg)](https://www.python.org/downloads/)
 [![CHI 2027](https://img.shields.io/badge/CHI-2027-275E58.svg)](#citation)
 
-[Installation](#installation) · [First session](#first-session) · [Workflow guide](docs/workflows.md) · [Tests](#development) · [Paper](https://arxiv.org/abs/2612.33706)
+[Installation](#installation) · [First session](#first-session) · [Workflow guide](docs/workflows.md) · [Code guide](#repository-structure) · [Tests](#development) · [Project page](https://whales-lab.github.io/parallax-homepage/) · [Paper](https://arxiv.org/abs/2612.33706)
 
 </div>
 
@@ -164,6 +164,29 @@ data-sharing requirements before using confidential or restricted material.
 Keep `.env`, browser profiles, source PDFs, session logs, and private exports out
 of commits and issue reports. Verify generated claims and citations before reuse.
 
+## Repository structure
+
+Start with [`cli.py`](cli.py) for the interactive session, command dispatch and
+workflow coordination. The three Python packages follow Section 5 of the
+[paper](https://arxiv.org/abs/2612.33706).
+
+| Paper section | Code | What to look for |
+| :--- | :--- | :--- |
+| §5.1 General Technical Pipeline | [`core/`](core/) | Shared task representations, interaction history, grounding and runtime utilities. |
+| §5.2 Literature Synthesis | [`literature/`](literature/) | The [Zotero bridge](literature/zotero_live_bridge_plugin/), [review decisions](literature/literature_review.py) and [draft generation](literature/academic_synthesis.py). |
+| §5.3 Network Analysis | [`network/`](network/) | The [Gephi bridge](network/gephi_bridge_plugin/), [event contract](network/gephi_bridge_event_contract.md), [selection handling](network/gephi_observer.py) and [cross-network comparisons](network/gephi_comparison.py). |
+
+To trace a request through the shared pipeline:
+
+1. **Task Resolver and Router (§5.1.1).** [`task_semantics.py`](core/task_semantics.py) interprets the request and determines whether it requires work in an application.
+2. **Read-Back Processor (§5.1.2).** The application adapters supply [interaction events](core/interaction_events.py) and artifact state. The processor groups events into [episodes](core/episode_segmentation.py) and links them to [semantic observations](core/semantic_observations.py).
+3. **Grounding Composer (§5.1.3).** [`grounding_pipeline.py`](core/grounding_pipeline.py) records how evidence relates to the task, which items were selected, and whether they are [sufficient](core/sufficiency.py) for the [evidence package](core/evidence_package.py).
+
+[`config/`](config/) holds the [Gephi visualization presets](config/gephi_visualization_presets/).
+Keep your local `.env` at the repository root alongside [`.env.example`](.env.example).
+See [`datasets/`](datasets/) and [`examples/`](examples/) for network data,
+[`scripts/`](scripts/) for setup and checks, and [`tests/`](tests/) for regression tests.
+
 ## Development
 
 To run the Python regression suite **without installing desktop bridges**, use
@@ -186,23 +209,9 @@ With Gephi 0.11.2 and a JDK installed, build the **Gephi bridge v0.37** and run
 its headless interaction checks without installing the plugin:
 
 ```bash
-python gephi_bridge_plugin/build_install.py --build-only
+python network/gephi_bridge_plugin/build_install.py --build-only
 python scripts/test_gephi_focus.py
 ```
-
-<details>
-<summary>Where to start in the source</summary>
-
-| Area | Entry points |
-| :--- | :--- |
-| Terminal and task routing | [cli.py](cli.py), [task_semantics.py](task_semantics.py) |
-| Interaction history and interpretation | [interaction_events.py](interaction_events.py), [episode_segmentation.py](episode_segmentation.py), [semantic_observations.py](semantic_observations.py) |
-| Grounding | [grounding_pipeline.py](grounding_pipeline.py), [evidence_package.py](evidence_package.py), [sufficiency.py](sufficiency.py) |
-| Literature | [Zotero bridge](zotero_live_bridge_plugin/), [literature_review.py](literature_review.py), [academic_synthesis.py](academic_synthesis.py) |
-| Networks | [Gephi bridge](gephi_bridge_plugin/), [event contract](gephi_bridge_event_contract.md), [gephi_observer.py](gephi_observer.py), [gephi_comparison.py](gephi_comparison.py) |
-| Development | [Setup and checks](scripts/), [tests](tests/), [small graph examples](examples/gephi/) |
-
-</details>
 
 ## Citation
 

@@ -7,7 +7,7 @@ import zipfile
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-from citation_outputs import (
+from literature.citation_outputs import (
     format_citation,
     merge_bibliography,
     normalize_style,

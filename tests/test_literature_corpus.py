@@ -14,7 +14,7 @@ from cli import (
     likely_literature_folder_request,
     write_zotero_bibtex_import,
 )
-from literature_corpus import (
+from literature.literature_corpus import (
     apply_corpus_citation_decisions,
     apply_literature_section_plan,
     assess_literature_corpus,
@@ -23,7 +23,7 @@ from literature_corpus import (
     refresh_local_pdf_identity,
     synthesis_citation_range_paper_ids,
 )
-from literature_review import (
+from literature.literature_review import (
     build_grounding_selection,
     current_review_papers,
     extract_corpus_request_framing,
@@ -88,8 +88,8 @@ class LiteratureCorpusTests(unittest.TestCase):
             {"id": "P003", "title": "Three", "status": "read"},
         ]
         with (
-            patch("literature_corpus.mark_paper") as mark,
-            patch("literature_corpus.write_review_state"),
+            patch("literature.literature_corpus.mark_paper") as mark,
+            patch("literature.literature_corpus.write_review_state"),
         ):
             def apply_mark(_review, paper_id, status, _reason):
                 next(
@@ -254,9 +254,9 @@ class LiteratureCorpusTests(unittest.TestCase):
 
     def test_gap_targets_enter_task_state_and_grounding_coverage(self) -> None:
         with (
-            patch("literature_review.write_review_state"),
-            patch("literature_review.append_review_event"),
-            patch("literature_review.sync_literature_session_log"),
+            patch("literature.literature_review.write_review_state"),
+            patch("literature.literature_review.append_review_event"),
+            patch("literature.literature_review.sync_literature_session_log"),
         ):
             review = initialize_review(
                 self.GAP_PROMPT,
@@ -267,7 +267,7 @@ class LiteratureCorpusTests(unittest.TestCase):
             review["task_state"]["current_frame"]["research_gap_targets"],
             facets,
         )
-        with patch("literature_review.write_review_state"):
+        with patch("literature.literature_review.write_review_state"):
             selection = build_grounding_selection(
                 review,
                 "write a structured literature review about science funding impact",
@@ -295,8 +295,8 @@ class LiteratureCorpusTests(unittest.TestCase):
                 Path("coordination") / "Task Resumption.pdf",
             ):
                 (root / relative).write_bytes(b"%PDF-1.4\n%%EOF\n")
-            with patch("literature_corpus.write_review_state"), patch(
-                "literature_corpus.append_review_event"
+            with patch("literature.literature_corpus.write_review_state"), patch(
+                "literature.literature_corpus.append_review_event"
             ):
                 result = index_literature_corpus(review, root)
 
@@ -305,7 +305,7 @@ class LiteratureCorpusTests(unittest.TestCase):
         self.assertEqual(result["folder_categories"], {"continuity": 1, "coordination": 2})
         self.assertEqual(review["workflow_origin"], "corpus_first")
         self.assertEqual(len(review["pending_zotero_import"]["paper_ids"]), 3)
-        with patch("literature_corpus.write_review_state"):
+        with patch("literature.literature_corpus.write_review_state"):
             assess_literature_corpus(review)
         self.assertEqual(
             sorted(item["name"] for item in review["synthesis_categories"]),
@@ -340,12 +340,12 @@ class LiteratureCorpusTests(unittest.TestCase):
             }
             with (
                 patch(
-                    "literature_corpus._pdf_identity",
+                    "literature.literature_corpus._pdf_identity",
                     side_effect=lambda path: identities[path.name],
                 ),
-                patch("literature_corpus._import_saved_annotations", return_value=0),
-                patch("literature_corpus.write_review_state"),
-                patch("literature_corpus.append_review_event"),
+                patch("literature.literature_corpus._import_saved_annotations", return_value=0),
+                patch("literature.literature_corpus.write_review_state"),
+                patch("literature.literature_corpus.append_review_event"),
             ):
                 index_literature_corpus(review, root)
 
@@ -372,10 +372,10 @@ class LiteratureCorpusTests(unittest.TestCase):
                 ),
             }
             with (
-                patch("literature_corpus._pdf_identity", return_value=identity),
-                patch("literature_corpus._import_saved_annotations", return_value=0),
-                patch("literature_corpus.write_review_state"),
-                patch("literature_corpus.append_review_event"),
+                patch("literature.literature_corpus._pdf_identity", return_value=identity),
+                patch("literature.literature_corpus._import_saved_annotations", return_value=0),
+                patch("literature.literature_corpus.write_review_state"),
+                patch("literature.literature_corpus.append_review_event"),
             ):
                 index_literature_corpus(review, root)
 
@@ -396,7 +396,7 @@ class LiteratureCorpusTests(unittest.TestCase):
                 "literature_categories": ["zotero-import-20260829-230545-790968"],
             }
         ]
-        with patch("literature_corpus.write_review_state"):
+        with patch("literature.literature_corpus.write_review_state"):
             assessment = assess_literature_corpus(review)
 
         self.assertEqual(assessment["categories"], [])
@@ -496,9 +496,9 @@ class LiteratureCorpusTests(unittest.TestCase):
     def test_corpus_initialization_keeps_contribution_out_of_search_scope(self) -> None:
         framing = extract_corpus_request_framing(self.CONTRIBUTION_PROMPT)
         with (
-            patch("literature_review.write_review_state"),
-            patch("literature_review.append_review_event"),
-            patch("literature_review.sync_literature_session_log"),
+            patch("literature.literature_review.write_review_state"),
+            patch("literature.literature_review.append_review_event"),
+            patch("literature.literature_review.sync_literature_session_log"),
         ):
             review = initialize_review(
                 self.CONTRIBUTION_PROMPT,
@@ -541,7 +541,7 @@ class LiteratureCorpusTests(unittest.TestCase):
             {"id": f"P00{index}", "title": f"Paper {index}", "status": "unread", "annotations": []}
             for index in range(1, 4)
         ]
-        with patch("literature_corpus.write_review_state"):
+        with patch("literature.literature_corpus.write_review_state"):
             assessment = assess_literature_corpus(review)
         self.assertEqual(assessment["status"], "partial")
         self.assertEqual(assessment["next_step"], "zotero_or_pdf")
@@ -592,7 +592,7 @@ class LiteratureCorpusTests(unittest.TestCase):
             }
             for index in range(1, 4)
         ]
-        with patch("literature_corpus.write_review_state"):
+        with patch("literature.literature_corpus.write_review_state"):
             assessment = assess_literature_corpus(review)
         self.assertEqual(assessment["next_step"], "citation_decisions")
         self.assertEqual(assessment["missing_requirements"], ["cite_judgments"])
@@ -609,7 +609,7 @@ class LiteratureCorpusTests(unittest.TestCase):
             }
             for index in range(1, 4)
         ]
-        with patch("literature_corpus.write_review_state"):
+        with patch("literature.literature_corpus.write_review_state"):
             assessment = assess_literature_corpus(review)
         self.assertEqual(assessment["next_step"], "synthesis")
         self.assertEqual(assessment["missing_requirements"], [])
@@ -630,7 +630,7 @@ class LiteratureCorpusTests(unittest.TestCase):
             }
             for index in range(1, 4)
         ]
-        with patch("literature_corpus.write_review_state"):
+        with patch("literature.literature_corpus.write_review_state"):
             assessment = assess_literature_corpus(review)
         self.assertEqual(assessment["next_step"], "synthesis")
         self.assertEqual(assessment["missing_requirements"], [])
@@ -652,12 +652,12 @@ class LiteratureCorpusTests(unittest.TestCase):
             }
             for index in range(1, 7)
         ]
-        with patch("literature_corpus.write_review_state"):
+        with patch("literature.literature_corpus.write_review_state"):
             assessment = assess_literature_corpus(review)
         self.assertEqual(assessment["next_step"], "synthesis")
 
-        with patch("literature_corpus.write_review_state"), patch(
-            "literature_corpus.append_review_event"
+        with patch("literature.literature_corpus.write_review_state"), patch(
+            "literature.literature_corpus.append_review_event"
         ):
             assignments = assign_literature_categories(
                 review,
@@ -708,7 +708,7 @@ class LiteratureCorpusTests(unittest.TestCase):
             for index in range(1, 7)
         ]
 
-        with patch("literature_corpus.write_review_state"):
+        with patch("literature.literature_corpus.write_review_state"):
             assessment = assess_literature_corpus(review)
 
         self.assertEqual(assessment["next_step"], "synthesis")
@@ -759,8 +759,8 @@ class LiteratureCorpusTests(unittest.TestCase):
                 return_value=(plan, "LLM (test)"),
             ) as analyze,
             patch("cli.print_related_work_structure") as structure_view,
-            patch("literature_corpus.append_review_event"),
-            patch("literature_corpus.write_review_state"),
+            patch("literature.literature_corpus.append_review_event"),
+            patch("literature.literature_corpus.write_review_state"),
         ):
             cli._corpus_category_prompt(review)
 
@@ -836,8 +836,8 @@ class LiteratureCorpusTests(unittest.TestCase):
                 return_value=(plan, "LLM (test)"),
             ) as analyze,
             patch("cli.print_related_work_structure") as structure_view,
-            patch("literature_corpus.append_review_event"),
-            patch("literature_corpus.write_review_state"),
+            patch("literature.literature_corpus.append_review_event"),
+            patch("literature.literature_corpus.write_review_state"),
         ):
             result = cli._corpus_category_prompt(
                 review,
@@ -914,8 +914,8 @@ class LiteratureCorpusTests(unittest.TestCase):
                 ],
             ) as analyze,
             patch("cli.print_related_work_structure"),
-            patch("literature_corpus.append_review_event"),
-            patch("literature_corpus.write_review_state"),
+            patch("literature.literature_corpus.append_review_event"),
+            patch("literature.literature_corpus.write_review_state"),
         ):
             cli._corpus_category_prompt(review)
 
@@ -981,8 +981,8 @@ class LiteratureCorpusTests(unittest.TestCase):
             {"id": "P002", "title": "Two"},
         ]
         with (
-            patch("literature_corpus.append_review_event"),
-            patch("literature_corpus.write_review_state"),
+            patch("literature.literature_corpus.append_review_event"),
+            patch("literature.literature_corpus.write_review_state"),
         ):
             assignments = apply_literature_section_plan(
                 review,

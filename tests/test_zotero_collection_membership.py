@@ -7,7 +7,7 @@ import unittest
 import zipfile
 from pathlib import Path
 
-from zotero_bridge import (
+from literature.zotero_bridge import (
     PAPER_ITEM_TYPES,
     ZOTERO_IMPORT_REQUESTS,
     build_zotero_live_plugin,

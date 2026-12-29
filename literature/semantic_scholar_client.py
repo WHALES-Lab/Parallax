@@ -10,7 +10,7 @@ import urllib.error
 import urllib.request
 from typing import Any
 
-from local_llm import load_project_env
+from core.local_llm import load_project_env
 
 
 GRAPH_API = "https://api.semanticscholar.org/graph/v1"

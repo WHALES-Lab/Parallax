@@ -21,7 +21,7 @@ from typing import Any
 logging.getLogger("pypdf").setLevel(logging.ERROR)
 logging.getLogger("PyPDF2").setLevel(logging.ERROR)
 
-from zotero_bridge import (
+from literature.zotero_bridge import (
     clean_note_text,
     connect_readonly_copy,
     connect_readonly_database,

@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from citation_metadata import (
+from literature.citation_metadata import (
     resolve_review_metadata,
     semantic_scholar_metadata,
     semantic_scholar_title_candidates,
@@ -51,7 +51,7 @@ class CitationMetadataTests(unittest.TestCase):
             ]
         }
         with patch(
-            "citation_metadata.semantic_scholar_request_json",
+            "literature.citation_metadata.semantic_scholar_request_json",
             return_value=(payload, "ok"),
         ) as request_json:
             candidates = semantic_scholar_title_candidates("Interaction History")
@@ -73,7 +73,7 @@ class CitationMetadataTests(unittest.TestCase):
         from unittest.mock import patch
 
         with patch(
-            "citation_metadata.semantic_scholar_request_json",
+            "literature.citation_metadata.semantic_scholar_request_json",
             return_value=(payload, "ok"),
         ) as request_json:
             metadata = semantic_scholar_metadata("DOI:10.1000/example")

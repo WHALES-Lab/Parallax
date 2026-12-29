@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 
 import cli
-from gephi_observer import (
+from network.gephi_observer import (
     build_gephi_action_plan, build_gephi_appearance_plan,
     build_gephi_conversation_evidence, build_gephi_grounding_selection,
     execute_live_gephi_appearance_edit, is_gephi_appearance_edit_request,
@@ -62,7 +62,7 @@ class NaturalGephiIntentTests(unittest.TestCase):
         self.assertIn("semantic_group", " ".join(plan["errors"]))
 
     def test_info_questions_do_not_plan_mutations_or_call_action_llm(self):
-        with patch("gephi_observer.plan_gephi_actions_with_llm") as planner:
+        with patch("network.gephi_observer.plan_gephi_actions_with_llm") as planner:
             for request in INFO_REQUESTS:
                 with self.subTest(request=request):
                     self.assertFalse(is_gephi_appearance_edit_request(request))
@@ -165,18 +165,18 @@ class NaturalGephiIntentTests(unittest.TestCase):
             active = {"session_id": "color", "command_path": str(Path(directory) / "commands.jsonl")}
             session = {"session_id": "color", "session_dir": directory}
             with (
-                patch("gephi_observer.reconcile_active_gephi_session", return_value={"active": True}),
-                patch("gephi_observer.read_active_gephi_session", return_value=active),
-                patch("gephi_observer.ensure_active_gephi_workspace_ready", return_value={"ok": True}),
-                patch("gephi_observer.capture_live_gephi_checkpoint", side_effect=[
+                patch("network.gephi_observer.reconcile_active_gephi_session", return_value={"active": True}),
+                patch("network.gephi_observer.read_active_gephi_session", return_value=active),
+                patch("network.gephi_observer.ensure_active_gephi_workspace_ready", return_value={"ok": True}),
+                patch("network.gephi_observer.capture_live_gephi_checkpoint", side_effect=[
                     {"ok": True, "live": True, "session": {**session, "workspace_snapshot": before}},
                     {"ok": True, "live": True, "session": {**session, "workspace_snapshot": after}},
                 ]),
-                patch("gephi_observer._append_gephi_bridge_command") as send,
-                patch("gephi_observer._wait_for_gephi_command", return_value={
+                patch("network.gephi_observer._append_gephi_bridge_command") as send,
+                patch("network.gephi_observer._wait_for_gephi_command", return_value={
                     "type": "command_completed", "result": {"changed_nodes": 3, "changed_edges": 0},
                 }),
-                patch("gephi_observer.persist_gephi_session_state"),
+                patch("network.gephi_observer.persist_gephi_session_state"),
             ):
                 result = execute_live_gephi_appearance_edit(request, use_llm=False)
         self.assertTrue(result["ok"], result)

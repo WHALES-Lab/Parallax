@@ -15,7 +15,7 @@ from datetime import datetime
 from functools import lru_cache
 from typing import Any
 
-from literature_request import clean_literature_scope, normalize_research_spelling
+from literature.literature_request import clean_literature_scope, normalize_research_spelling
 
 
 def now() -> str:

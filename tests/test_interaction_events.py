@@ -4,10 +4,10 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from gephi_observer import canonicalize_gephi_events
-from interaction_events import INTERACTION_SCHEMA_VERSION, canonical_interaction_event
-from literature_review import append_review_interaction_events
-from web_observer import record_event
+from network.gephi_observer import canonicalize_gephi_events
+from core.interaction_events import INTERACTION_SCHEMA_VERSION, canonical_interaction_event
+from literature.literature_review import append_review_interaction_events
+from literature.web_observer import record_event
 
 
 class CanonicalInteractionEventTests(unittest.TestCase):
@@ -84,8 +84,8 @@ class CanonicalInteractionEventTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             event_path = Path(temporary) / "events.jsonl"
             with (
-                patch("literature_review.LIT_REVIEW_INTERACTION_EVENTS", event_path),
-                patch("literature_review.rebuild_interaction_episodes", return_value=[]),
+                patch("literature.literature_review.LIT_REVIEW_INTERACTION_EVENTS", event_path),
+                patch("literature.literature_review.rebuild_interaction_episodes", return_value=[]),
             ):
                 append_review_interaction_events(
                     review,

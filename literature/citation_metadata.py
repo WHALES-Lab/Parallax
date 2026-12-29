@@ -13,7 +13,7 @@ from difflib import SequenceMatcher
 from pathlib import Path
 from typing import Any, Callable
 
-from semantic_scholar_client import request_json as semantic_scholar_request_json
+from literature.semantic_scholar_client import request_json as semantic_scholar_request_json
 
 
 DEFAULT_CACHE = (

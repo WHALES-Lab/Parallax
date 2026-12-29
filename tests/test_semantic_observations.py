@@ -2,12 +2,12 @@ from __future__ import annotations
 
 import unittest
 
-from semantic_observations import (
+from core.semantic_observations import (
     apply_explicit_precedence,
     record_explicit_user_statement,
     semantic_observation,
 )
-from sufficiency import sufficiency_report
+from core.sufficiency import sufficiency_report
 
 
 class SemanticObservationTests(unittest.TestCase):

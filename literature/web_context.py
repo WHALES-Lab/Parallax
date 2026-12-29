@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlencode, urlparse, urlunparse
 
-from memory_utils import clean_low_signal_summary, dedupe_preserve_order, normalized_summary_lines
+from core.memory_utils import clean_low_signal_summary, dedupe_preserve_order, normalized_summary_lines
 
 
 INTERACTIONS_DIR = Path(".project_cli") / "interactions"

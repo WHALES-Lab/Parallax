@@ -1,6 +1,6 @@
 import unittest
 
-from evidence_package import (
+from core.evidence_package import (
     EvidencePackageBudgetError,
     build_evidence_package,
     select_supporting_episodes,

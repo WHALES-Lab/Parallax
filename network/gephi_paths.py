@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Mapping
 
-from platform_runtime import platform_key, user_config_root
+from core.platform_runtime import platform_key, user_config_root
 
 
 GEPHI_APP_ENV = "GEPHI_APP_PATH"

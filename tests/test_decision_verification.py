@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import unittest
 
-from decision_verification import reconcile_label_decision, set_agreement_score
+from core.decision_verification import reconcile_label_decision, set_agreement_score
 
 
 class DecisionVerificationTests(unittest.TestCase):

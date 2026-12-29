@@ -4,11 +4,11 @@ from unittest.mock import patch
 import xml.etree.ElementTree as ET
 
 import cli
-from gephi_cases import is_gephi_network_comparison
-from gephi_chart_style import captured_palette, wrap_label
-from gephi_comparison_chart import render_comparison_svg
-from gephi_observer import resolve_reference_gephi_session, build_gephi_execution_package, classify_gephi_followup_intent
-from gephi_selection_output import build_selection_output, render_region_svg
+from network.gephi_cases import is_gephi_network_comparison
+from network.gephi_chart_style import captured_palette, wrap_label
+from network.gephi_comparison_chart import render_comparison_svg
+from network.gephi_observer import resolve_reference_gephi_session, build_gephi_execution_package, classify_gephi_followup_intent
+from network.gephi_selection_output import build_selection_output, render_region_svg
 from tests.test_gephi_grounding import workflow_session
 
 

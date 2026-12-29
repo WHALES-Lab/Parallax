@@ -13,7 +13,7 @@ import json
 from datetime import datetime
 from typing import Any
 
-from grounding_pipeline import canonical_task_relation
+from core.grounding_pipeline import canonical_task_relation
 
 
 COMMON_GROUND_SCHEMA_VERSION = "1.0"

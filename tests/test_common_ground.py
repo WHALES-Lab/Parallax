@@ -1,7 +1,7 @@
 import unittest
 
-from common_ground import update_common_ground
-from semantic_observations import semantic_observation
+from core.common_ground import update_common_ground
+from core.semantic_observations import semantic_observation
 
 
 class CommonGroundTests(unittest.TestCase):

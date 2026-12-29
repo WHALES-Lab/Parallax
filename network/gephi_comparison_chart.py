@@ -6,7 +6,7 @@ header space. Captured palette colors identify graph categories; filled versus
 outlined bars distinguish universities even when they share a palette.
 """
 from html import escape
-from gephi_chart_style import wrap_label, color_hex
+from network.gephi_chart_style import wrap_label, color_hex
 
 
 def render_comparison_svg(rows, reference_label, current_label, palettes=None):

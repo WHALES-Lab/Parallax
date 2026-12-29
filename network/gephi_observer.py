@@ -27,18 +27,18 @@ from pathlib import Path
 from typing import Any, Callable
 from uuid import uuid4
 
-from decision_verification import reconcile_label_decision, set_agreement_score
-from gephi_comparison import (
+from core.decision_verification import reconcile_label_decision, set_agreement_score
+from network.gephi_comparison import (
     ComparisonUnavailable, captured_scope, filter_signature, paired_calculations,
 )
-from common_ground import update_common_ground
-from evidence_package import (
+from core.common_ground import update_common_ground
+from core.evidence_package import (
     DEFAULT_EVIDENCE_BUDGET,
     build_evidence_package as build_common_evidence_package,
     record_evidence_package,
     select_supporting_episodes,
 )
-from grounding_pipeline import (
+from core.grounding_pipeline import (
     TASK_EVIDENCE_RELATIONS,
     TASK_EVIDENCE_STANCES,
     attach_evidence_package,
@@ -47,9 +47,9 @@ from grounding_pipeline import (
     record_grounding_pipeline,
     task_evidence_relation,
 )
-from episode_segmentation import link_observations_to_episodes, segment_contextual_events
-from interaction_events import append_interaction_event, canonical_interaction_event
-from gephi_cases import (
+from core.episode_segmentation import link_observations_to_episodes, segment_contextual_events
+from core.interaction_events import append_interaction_event, canonical_interaction_event
+from network.gephi_cases import (
     gephi_case_metadata_for_path,
     gephi_visualization_preset_for_path,
     is_gephi_network_comparison,
@@ -57,7 +57,7 @@ from gephi_cases import (
     requested_gephi_visualization_seed,
     resolve_gephi_case_request,
 )
-from gephi_paths import (
+from network.gephi_paths import (
     GEPHI_BRIDGE_VERSION,
     gephi_bridge_installation_status,
     gephi_executable,
@@ -66,7 +66,7 @@ from gephi_paths import (
     resolve_gephi_userdir,
     write_gephi_bridge_config,
 )
-from local_llm import (
+from core.local_llm import (
     analyze_gephi_followup_with_claude,
     plan_gephi_actions_with_llm,
     plan_gephi_transfer_alternative_with_llm,
@@ -74,22 +74,22 @@ from local_llm import (
     plan_gephi_layout_with_claude,
     verify_semantic_relations_with_claude,
 )
-from memory_utils import normalized_summary_lines
-from platform_runtime import (
+from core.memory_utils import normalized_summary_lines
+from core.platform_runtime import (
     application_has_visible_window,
     launch_application,
     platform_key,
     process_running,
 )
-from semantic_observations import (
+from core.semantic_observations import (
     apply_explicit_precedence,
     record_explicit_user_statement,
     semantic_observation,
     semantic_observation_text,
 )
-from session_logs import sync_gephi_session_log
-from sufficiency import sufficiency_report
-from task_semantics import (
+from core.session_logs import sync_gephi_session_log
+from core.sufficiency import sufficiency_report
+from core.task_semantics import (
     build_task_frame,
     classify_semantic_relation,
     evolve_task_state,
@@ -1452,7 +1452,7 @@ def gephi_process_status() -> bool | None:
 def gephi_setup_command() -> str:
     executable = str(sys.executable or "").strip().strip('"')
     python = str(Path(executable).resolve())
-    bootstrap = str((Path(__file__).resolve().parent / "scripts" / "bootstrap.py"))
+    bootstrap = str((Path(__file__).resolve().parents[1] / "scripts" / "bootstrap.py"))
     prefix = "& " if platform_key() == "windows" else ""
     return f'{prefix}"{python}" "{bootstrap}" --case gephi'
 
@@ -1497,7 +1497,7 @@ def open_gephi(
     bridge_path = absolute_path(bridge_path)
     try:
         write_gephi_bridge_config(
-            Path(__file__).resolve().parent,
+            Path(__file__).resolve().parents[1],
             events_path=bridge_path,
             commands_path=command_path,
         )
@@ -8837,7 +8837,7 @@ def _compact_gephi_package_records(
 
 def build_gephi_selection_output(session: dict[str, Any], selection: dict[str, Any]) -> dict[str, Any]:
     """Use complete captured data, never the bounded LLM evidence packet."""
-    from gephi_selection_output import build_selection_output
+    from network.gephi_selection_output import build_selection_output
 
     if selection.get("cross_session"):
         return {}
@@ -9442,12 +9442,12 @@ def gephi_comparison_metric_rows(
 
 
 def render_gephi_comparison_svg(rows, reference_label, current_label, palettes=None) -> str:
-    from gephi_comparison_chart import render_comparison_svg
+    from network.gephi_comparison_chart import render_comparison_svg
     return render_comparison_svg(rows, gephi_display_text(reference_label), gephi_display_text(current_label), palettes)
 
 
 def gephi_comparison_palettes(session, selection):
-    from gephi_chart_style import captured_palette
+    from network.gephi_chart_style import captured_palette
     plan = selection.get("transfer_plan") or {}
     reference_id = str(plan.get("reference_session_id") or "")
     root = Path(session["session_dir"]).parent if session.get("session_dir") else GEPHI_SESSIONS_DIR

@@ -7,7 +7,7 @@ import zipfile
 from pathlib import Path
 from unittest.mock import patch
 
-from university_patent_dataset import (
+from network.university_patent_dataset import (
     CPC_SECTION_COLORS,
     EDGE_RELATION_COLORS,
     EDGE_RELATION_OPACITY,
@@ -959,7 +959,7 @@ class UniversityPatentDatasetTests(unittest.TestCase):
                 {"us_patent_citations": first_page, "total_hits": 1001},
                 {"us_patent_citations": second_page, "total_hits": 1001},
             ],
-        ) as get, patch("university_patent_dataset.time.sleep"):
+        ) as get, patch("network.university_patent_dataset.time.sleep"):
             edges = client.induced_citations(
                 {"100": "us100", "200": "us200"},
                 batch_size=40,

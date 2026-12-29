@@ -10,8 +10,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable
 
-from annotation_context import enrich_annotation_context
-from citation_outputs import (
+from literature.annotation_context import enrich_annotation_context
+from literature.citation_outputs import (
     citation_number_map,
     format_citation,
     format_reference,
@@ -20,19 +20,19 @@ from citation_outputs import (
     render_bibtex,
     write_submission_outputs,
 )
-from citation_metadata import citation_metadata_issues
-from evidence_package import (
+from literature.citation_metadata import citation_metadata_issues
+from core.evidence_package import (
     build_evidence_package as build_common_evidence_package,
     record_evidence_package,
     select_supporting_episodes,
 )
-from grounding_pipeline import (
+from core.grounding_pipeline import (
     attach_evidence_package,
     canonical_task_relation,
     grounding_pipeline_relations,
 )
-from literature_review import current_review_papers, refresh_literature_common_ground
-from local_llm import (
+from literature.literature_review import current_review_papers, refresh_literature_common_ground
+from core.local_llm import (
     DEFAULT_ANTHROPIC_MODEL,
     claude_generate,
     claude_generate_messages,

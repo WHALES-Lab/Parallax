@@ -11,9 +11,9 @@ from unittest.mock import patch
 import networkx as nx
 
 import cli
-from gephi_cases import resolve_gephi_case_request
-from gephi_comparison import ComparisonUnavailable, captured_scope, paired_calculations
-from gephi_observer import (
+from network.gephi_cases import resolve_gephi_case_request
+from network.gephi_comparison import ComparisonUnavailable, captured_scope, paired_calculations
+from network.gephi_observer import (
     _history_record, build_cross_session_gephi_grounding_selection,
     build_gephi_conversation_evidence, complete_gephi_comparison,
     normalize_graph_payload, write_scoped_gephi_analysis,
@@ -168,7 +168,7 @@ class AutomaticComparisonTests(ComparisonTestCase):
     def test_filter_mismatch_is_blocked_before_any_calculation(self):
         _, b, reference = self.sessions()
         b["workspace_snapshot"]["active_filter"] = {"filtering": True, "query": {"min_degree": 2}}
-        with patch("gephi_observer.paired_calculations") as calculate:
+        with patch("network.gephi_observer.paired_calculations") as calculate:
             with self.assertRaisesRegex(ComparisonUnavailable, "different active filters"):
                 complete_gephi_comparison(b, {"request": "Compare A and B"}, reference)
         calculate.assert_not_called()
@@ -256,8 +256,8 @@ class AutomaticComparisonTests(ComparisonTestCase):
             patch("cli.answer_gephi_question_with_claude", return_value=(None, "offline")),
             patch("cli.append_terminal_figure", return_value={"status": "sent"}) as preview,
             patch("cli.log_event"), patch("cli.render_grounded_gephi_answer"),
-            patch("gephi_observer.analyze_gephi_followup_with_claude", return_value=(None, "offline")),
-            patch("gephi_observer.verify_semantic_relations_with_claude", return_value=(None, "offline")),
+            patch("network.gephi_observer.analyze_gephi_followup_with_claude", return_value=(None, "offline")),
+            patch("network.gephi_observer.verify_semantic_relations_with_claude", return_value=(None, "offline")),
             redirect_stdout(io.StringIO()) as output,
         ):
             cli.command_gephi_analyze({}, ["Compare the common features of Uni A and Uni B."])

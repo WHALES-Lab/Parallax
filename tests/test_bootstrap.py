@@ -99,19 +99,19 @@ class BootstrapTests(unittest.TestCase):
                     patch.dict(os.environ, {"ANTHROPIC_API_KEY": "test-key"}, clear=False),
                     patch.object(installer, "run_command", side_effect=successful_command),
                     patch.object(installer, "capture_command", side_effect=captured),
-                    patch("platform_runtime.resolve_zotero_application", return_value=root / "Zotero"),
-                    patch("platform_runtime.process_running", return_value=False),
-                    patch("zotero_bridge.candidate_zotero_profile_dirs", return_value=[profile]),
+                    patch("core.platform_runtime.resolve_zotero_application", return_value=root / "Zotero"),
+                    patch("core.platform_runtime.process_running", return_value=False),
+                    patch("literature.zotero_bridge.candidate_zotero_profile_dirs", return_value=[profile]),
                     patch(
-                        "zotero_bridge.install_zotero_live_plugin",
+                        "literature.zotero_bridge.install_zotero_live_plugin",
                         return_value={"ok": True, "installed": [str(profile)]},
                     ),
-                    patch("gephi_paths.resolve_gephi_app", return_value=root / "Gephi"),
+                    patch("network.gephi_paths.resolve_gephi_app", return_value=root / "Gephi"),
                     patch(
                         "scripts.bootstrap.gephi_api_compatibility",
                         return_value={"ok": True, "version": SUPPORTED_GEPHI_VERSION},
                     ),
-                    patch("gephi_paths.resolve_gephi_userdir", return_value=gephi_userdir),
+                    patch("network.gephi_paths.resolve_gephi_userdir", return_value=gephi_userdir),
                     patch("scripts.bootstrap.shutil.which", return_value="available"),
                     redirect_stdout(output),
                 ):
@@ -204,7 +204,7 @@ class BootstrapTests(unittest.TestCase):
             application = root / "Gephi.app"
             installer = BootstrapInstaller(root=root, case="gephi")
             with (
-                patch("gephi_paths.resolve_gephi_app", return_value=application),
+                patch("network.gephi_paths.resolve_gephi_app", return_value=application),
                 patch(
                     "scripts.bootstrap.gephi_api_compatibility",
                     return_value={
@@ -236,19 +236,19 @@ class BootstrapTests(unittest.TestCase):
             userdir = root / "gephi-profile"
             installer = BootstrapInstaller(root=root, case="gephi")
             with (
-                patch("gephi_paths.resolve_gephi_app", return_value=application),
+                patch("network.gephi_paths.resolve_gephi_app", return_value=application),
                 patch(
                     "scripts.bootstrap.gephi_api_compatibility",
                     return_value={"ok": True, "version": SUPPORTED_GEPHI_VERSION},
                 ),
-                patch("gephi_paths.resolve_gephi_userdir", return_value=userdir),
+                patch("network.gephi_paths.resolve_gephi_userdir", return_value=userdir),
                 patch("scripts.bootstrap.shutil.which", return_value="available"),
                 patch.object(
                     installer,
                     "capture_command",
                     return_value=(0, "javac 17.0.12"),
                 ),
-                patch("platform_runtime.process_running", return_value=False),
+                patch("core.platform_runtime.process_running", return_value=False),
                 patch.object(installer, "run_command", return_value=False) as run_command,
             ):
                 installer.setup_gephi_bridge()
@@ -346,12 +346,12 @@ class BootstrapTests(unittest.TestCase):
                 platform_name="windows",
             )
             with (
-                patch("platform_runtime.resolve_zotero_application", return_value=root / "Zotero.exe"),
-                patch("platform_runtime.process_running", return_value=False),
-                patch("zotero_bridge.candidate_zotero_profile_dirs", return_value=[profile]),
-                patch("zotero_bridge.installed_zotero_live_plugin_paths", return_value=[str(profile)]),
+                patch("core.platform_runtime.resolve_zotero_application", return_value=root / "Zotero.exe"),
+                patch("core.platform_runtime.process_running", return_value=False),
+                patch("literature.zotero_bridge.candidate_zotero_profile_dirs", return_value=[profile]),
+                patch("literature.zotero_bridge.installed_zotero_live_plugin_paths", return_value=[str(profile)]),
                 patch(
-                    "zotero_bridge.zotero_automatic_import_bridge_status",
+                    "literature.zotero_bridge.zotero_automatic_import_bridge_status",
                     return_value={
                         "ready": False,
                         "launch_ready": True,
@@ -373,8 +373,8 @@ class BootstrapTests(unittest.TestCase):
                 platform_name="linux",
             )
             with (
-                patch("platform_runtime.resolve_zotero_application", return_value=None),
-                patch("zotero_bridge.candidate_zotero_profile_dirs", return_value=[]),
+                patch("core.platform_runtime.resolve_zotero_application", return_value=None),
+                patch("literature.zotero_bridge.candidate_zotero_profile_dirs", return_value=[]),
             ):
                 installer.setup_zotero_bridge()
 
@@ -540,14 +540,14 @@ class BootstrapTests(unittest.TestCase):
             profile.mkdir()
             installer = BootstrapInstaller(root=root, case="literature")
             with (
-                patch("platform_runtime.resolve_zotero_application", return_value=root / "Zotero"),
-                patch("zotero_bridge.candidate_zotero_profile_dirs", return_value=[profile]),
-                patch("zotero_bridge.installed_zotero_live_plugin_paths", return_value=[str(profile)]),
+                patch("core.platform_runtime.resolve_zotero_application", return_value=root / "Zotero"),
+                patch("literature.zotero_bridge.candidate_zotero_profile_dirs", return_value=[profile]),
+                patch("literature.zotero_bridge.installed_zotero_live_plugin_paths", return_value=[str(profile)]),
                 patch(
-                    "zotero_bridge.zotero_automatic_import_bridge_status",
+                    "literature.zotero_bridge.zotero_automatic_import_bridge_status",
                     return_value={"ready": True, "launch_ready": False},
                 ),
-                patch("zotero_bridge.install_zotero_live_plugin") as install_bridge,
+                patch("literature.zotero_bridge.install_zotero_live_plugin") as install_bridge,
             ):
                 installer.setup_zotero_bridge()
 
@@ -563,20 +563,20 @@ class BootstrapTests(unittest.TestCase):
             installer = BootstrapInstaller(root=root, case="literature")
             with (
                 patch(
-                    "platform_runtime.resolve_zotero_application",
+                    "core.platform_runtime.resolve_zotero_application",
                     return_value=root / "Zotero",
                 ),
-                patch("platform_runtime.process_running", return_value=False),
+                patch("core.platform_runtime.process_running", return_value=False),
                 patch(
-                    "zotero_bridge.candidate_zotero_profile_dirs",
+                    "literature.zotero_bridge.candidate_zotero_profile_dirs",
                     return_value=[profile],
                 ),
                 patch(
-                    "zotero_bridge.installed_zotero_live_plugin_paths",
+                    "literature.zotero_bridge.installed_zotero_live_plugin_paths",
                     return_value=[str(profile)],
                 ),
                 patch(
-                    "zotero_bridge.zotero_automatic_import_bridge_status",
+                    "literature.zotero_bridge.zotero_automatic_import_bridge_status",
                     return_value={
                         "ready": False,
                         "launch_ready": False,
@@ -585,7 +585,7 @@ class BootstrapTests(unittest.TestCase):
                     },
                 ),
                 patch(
-                    "zotero_bridge.install_zotero_live_plugin",
+                    "literature.zotero_bridge.install_zotero_live_plugin",
                     return_value={"ok": True, "installed": [str(profile)]},
                 ) as install_bridge,
             ):
@@ -598,7 +598,7 @@ class BootstrapTests(unittest.TestCase):
     def test_gephi_bridge_source_digest_changes_with_plugin_source(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            source = root / "gephi_bridge_plugin" / "src" / "Bridge.java"
+            source = root / "network" / "gephi_bridge_plugin" / "src" / "Bridge.java"
             source.parent.mkdir(parents=True)
             source.write_text("class Bridge {}\n", encoding="utf-8")
             first = gephi_bridge_source_digest(root)
@@ -616,12 +616,12 @@ class BootstrapTests(unittest.TestCase):
             marker.write_text("current-source\n", encoding="utf-8")
             installer = BootstrapInstaller(root=root, case="gephi")
             with (
-                patch("gephi_paths.resolve_gephi_app", return_value=root / "Gephi"),
+                patch("network.gephi_paths.resolve_gephi_app", return_value=root / "Gephi"),
                 patch(
                     "scripts.bootstrap.gephi_api_compatibility",
                     return_value={"ok": True, "version": SUPPORTED_GEPHI_VERSION},
                 ),
-                patch("gephi_paths.resolve_gephi_userdir", return_value=userdir),
+                patch("network.gephi_paths.resolve_gephi_userdir", return_value=userdir),
                 patch("scripts.bootstrap.shutil.which", return_value="available"),
                 patch.object(installer, "capture_command", return_value=(0, "javac 17.0.12")),
                 patch(
@@ -733,19 +733,19 @@ class BootstrapTests(unittest.TestCase):
                 platform_name="windows",
             )
             with (
-                patch("gephi_paths.resolve_gephi_app", return_value=root / "Gephi"),
+                patch("network.gephi_paths.resolve_gephi_app", return_value=root / "Gephi"),
                 patch(
                     "scripts.bootstrap.gephi_api_compatibility",
                     return_value={"ok": True, "version": SUPPORTED_GEPHI_VERSION},
                 ),
-                patch("gephi_paths.resolve_gephi_userdir", return_value=root / "profile"),
+                patch("network.gephi_paths.resolve_gephi_userdir", return_value=root / "profile"),
                 patch("scripts.bootstrap.shutil.which", return_value="available"),
                 patch.object(
                     installer,
                     "capture_command",
                     return_value=(0, "javac 17.0.12"),
                 ),
-                patch("platform_runtime.process_running", return_value=True),
+                patch("core.platform_runtime.process_running", return_value=True),
             ):
                 installer.setup_gephi_bridge()
 
@@ -767,12 +767,12 @@ class BootstrapTests(unittest.TestCase):
                 platform_name="windows",
             )
             with (
-                patch("gephi_paths.resolve_gephi_app", return_value=root / "Gephi"),
+                patch("network.gephi_paths.resolve_gephi_app", return_value=root / "Gephi"),
                 patch(
                     "scripts.bootstrap.gephi_api_compatibility",
                     return_value={"ok": True, "version": SUPPORTED_GEPHI_VERSION},
                 ),
-                patch("gephi_paths.resolve_gephi_userdir", return_value=root / "profile"),
+                patch("network.gephi_paths.resolve_gephi_userdir", return_value=root / "profile"),
                 patch("scripts.bootstrap.shutil.which", return_value="available"),
                 patch.object(
                     installer,

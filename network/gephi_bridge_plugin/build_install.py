@@ -9,11 +9,11 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parent
-PROJECT_ROOT = ROOT.parent
+PROJECT_ROOT = ROOT.parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from gephi_paths import (  # noqa: E402
+from network.gephi_paths import (  # noqa: E402
     GEPHI_APP_ENV,
     GEPHI_USERDIR_ENV,
     SUPPORTED_GEPHI_VERSION,
@@ -24,7 +24,7 @@ from gephi_paths import (  # noqa: E402
     write_gephi_bridge_module_config,
     write_gephi_bridge_config,
 )
-from local_llm import load_project_env  # noqa: E402
+from core.local_llm import load_project_env  # noqa: E402
 
 load_project_env(PROJECT_ROOT / ".env")
 

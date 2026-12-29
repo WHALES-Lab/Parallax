@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-import platform_runtime
+from core import platform_runtime
 
 
 class PlatformRuntimeTests(unittest.TestCase):
@@ -37,7 +37,7 @@ class PlatformRuntimeTests(unittest.TestCase):
 
     def test_windows_process_detection_reads_tasklist_csv(self) -> None:
         result = Mock(returncode=0, stdout='"zotero.exe","123","Console","1","10,000 K"\n')
-        with patch("platform_runtime._run_status", return_value=result):
+        with patch("core.platform_runtime._run_status", return_value=result):
             self.assertTrue(
                 platform_runtime.process_running(
                     ("zotero.exe",), platform_name="Windows"
@@ -57,7 +57,7 @@ class PlatformRuntimeTests(unittest.TestCase):
             ),
         )
         with patch(
-            "platform_runtime._run_status",
+            "core.platform_runtime._run_status",
             side_effect=[tasklist, command_lines],
         ):
             running = platform_runtime.process_running(
@@ -74,7 +74,7 @@ class PlatformRuntimeTests(unittest.TestCase):
             stdout='"java.exe","123","Console","1","10,000 K"\n',
         )
         with patch(
-            "platform_runtime._run_status",
+            "core.platform_runtime._run_status",
             side_effect=[tasklist, None],
         ):
             running = platform_runtime.process_running(
@@ -86,7 +86,7 @@ class PlatformRuntimeTests(unittest.TestCase):
         self.assertIsNone(running)
 
     def test_unavailable_process_detection_returns_unknown(self) -> None:
-        with patch("platform_runtime._run_status", return_value=None):
+        with patch("core.platform_runtime._run_status", return_value=None):
             self.assertIsNone(
                 platform_runtime.process_running(("zotero",), platform_name="Linux")
             )
@@ -94,8 +94,8 @@ class PlatformRuntimeTests(unittest.TestCase):
     def test_windows_pid_detection_uses_tasklist_without_os_kill(self) -> None:
         result = Mock(returncode=0, stdout='"python.exe","4242","Console","1","10 K"\n')
         with (
-            patch("platform_runtime._run_status", return_value=result),
-            patch("platform_runtime.os.kill") as kill,
+            patch("core.platform_runtime._run_status", return_value=result),
+            patch("core.platform_runtime.os.kill") as kill,
         ):
             self.assertTrue(platform_runtime.pid_running(4242, platform_name="Windows"))
         kill.assert_not_called()
@@ -104,7 +104,7 @@ class PlatformRuntimeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             target = Path(temporary) / "graph.gexf"
             target.write_text("graph", encoding="utf-8")
-            with patch("platform_runtime.subprocess.Popen") as popen:
+            with patch("core.platform_runtime.subprocess.Popen") as popen:
                 ok, _ = platform_runtime.launch_application(
                     "Gephi",
                     executable="/opt/gephi/bin/gephi",
@@ -129,7 +129,7 @@ class PlatformRuntimeTests(unittest.TestCase):
                 environ={"LOCALAPPDATA": str(root)},
                 home=root,
             )
-            with patch("platform_runtime.subprocess.Popen") as popen:
+            with patch("core.platform_runtime.subprocess.Popen") as popen:
                 ok, _ = platform_runtime.launch_application(
                     "Zotero",
                     executable=resolved,
@@ -155,7 +155,7 @@ class PlatformRuntimeTests(unittest.TestCase):
             )
             executable.parent.mkdir(parents=True)
             executable.touch()
-            with patch("platform_runtime.shutil.which", return_value=None):
+            with patch("core.platform_runtime.shutil.which", return_value=None):
                 resolved = platform_runtime.resolve_zotero_application(
                     platform_name="Linux",
                     environ={},
@@ -166,7 +166,7 @@ class PlatformRuntimeTests(unittest.TestCase):
 
     def test_linux_zotero_discovery_supports_snap_launcher(self) -> None:
         with patch(
-            "platform_runtime.shutil.which",
+            "core.platform_runtime.shutil.which",
             side_effect=lambda command: (
                 "/snap/bin/zotero-snap" if command == "zotero-snap" else None
             ),
@@ -186,7 +186,7 @@ class PlatformRuntimeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             target = Path(temporary) / "paper.pdf"
             target.touch()
-            with patch("platform_runtime.subprocess.Popen") as popen:
+            with patch("core.platform_runtime.subprocess.Popen") as popen:
                 ok, _ = platform_runtime.open_path(
                     target,
                     platform_name="Windows",
@@ -203,8 +203,8 @@ class PlatformRuntimeTests(unittest.TestCase):
             target = Path(temporary) / "paper.pdf"
             target.touch()
             with (
-                patch("platform_runtime.shutil.which", return_value="/usr/bin/xdg-open"),
-                patch("platform_runtime.subprocess.Popen") as popen,
+                patch("core.platform_runtime.shutil.which", return_value="/usr/bin/xdg-open"),
+                patch("core.platform_runtime.subprocess.Popen") as popen,
             ):
                 ok, _ = platform_runtime.open_path(
                     target,
@@ -220,8 +220,8 @@ class PlatformRuntimeTests(unittest.TestCase):
     def test_windows_file_picker_uses_powershell_dialog(self) -> None:
         result = Mock(returncode=0, stdout="C:\\Users\\researcher\\paper.pdf\r\n")
         with (
-            patch("platform_runtime.platform_key", return_value="windows"),
-            patch("platform_runtime._run_status", return_value=result) as run,
+            patch("core.platform_runtime.platform_key", return_value="windows"),
+            patch("core.platform_runtime._run_status", return_value=result) as run,
         ):
             selected = platform_runtime.choose_file(
                 "Choose a PDF",
@@ -234,8 +234,8 @@ class PlatformRuntimeTests(unittest.TestCase):
     def test_macos_file_picker_keeps_native_applescript_fallback(self) -> None:
         result = Mock(returncode=0, stdout="/tmp/paper.pdf\n")
         with (
-            patch("platform_runtime.platform_key", return_value="macos"),
-            patch("platform_runtime._run_status", return_value=result) as run,
+            patch("core.platform_runtime.platform_key", return_value="macos"),
+            patch("core.platform_runtime._run_status", return_value=result) as run,
         ):
             selected = platform_runtime.choose_file(
                 "Choose a PDF", (("PDF files", "*.pdf"),)
@@ -246,12 +246,12 @@ class PlatformRuntimeTests(unittest.TestCase):
     def test_linux_file_picker_uses_zenity_when_available(self) -> None:
         result = Mock(returncode=0, stdout="/home/researcher/paper.pdf\n")
         with (
-            patch("platform_runtime.platform_key", return_value="linux"),
+            patch("core.platform_runtime.platform_key", return_value="linux"),
             patch(
-                "platform_runtime.shutil.which",
+                "core.platform_runtime.shutil.which",
                 side_effect=lambda command: "/usr/bin/zenity" if command == "zenity" else None,
             ),
-            patch("platform_runtime._run_status", return_value=result) as run,
+            patch("core.platform_runtime._run_status", return_value=result) as run,
         ):
             selected = platform_runtime.choose_file(
                 "Choose a PDF",

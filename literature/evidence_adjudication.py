@@ -9,14 +9,14 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from typing import Any
 
-from decision_verification import reconcile_label_decision
-from grounding_pipeline import (
+from core.decision_verification import reconcile_label_decision
+from core.grounding_pipeline import (
     TASK_EVIDENCE_RELATIONS,
     TASK_EVIDENCE_STANCES,
     canonical_task_relation,
 )
-from local_llm import DEFAULT_ANTHROPIC_MODEL, claude_generate, parse_json_object
-from semantic_observations import apply_explicit_precedence, semantic_observation
+from core.local_llm import DEFAULT_ANTHROPIC_MODEL, claude_generate, parse_json_object
+from core.semantic_observations import apply_explicit_precedence, semantic_observation
 
 
 ALLOWED_RELATIONS = set(TASK_EVIDENCE_RELATIONS)

@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from zotero_bridge import (
+from literature.zotero_bridge import (
     candidate_zotero_db_paths,
     connect_readonly_database,
     copy_database,
@@ -58,7 +58,7 @@ class ZoteroPortabilityTests(unittest.TestCase):
                 writer.commit()
                 self.assertTrue(Path(str(database) + "-wal").exists())
 
-                with patch("zotero_bridge.ZOTERO_BRIDGE_DIR", root / "snapshots"):
+                with patch("literature.zotero_bridge.ZOTERO_BRIDGE_DIR", root / "snapshots"):
                     snapshot = copy_database(database)
 
                 reader = sqlite3.connect(snapshot)

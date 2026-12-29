@@ -3,7 +3,7 @@ from __future__ import annotations
 import unittest
 from unittest.mock import patch
 
-from task_semantics import (
+from core.task_semantics import (
     build_task_frame,
     classify_semantic_relation,
     evolve_task_state,

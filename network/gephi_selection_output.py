@@ -18,8 +18,8 @@ import math
 from pathlib import Path
 import textwrap
 
-from terminal_figures import figure_png
-from gephi_chart_style import captured_palette, wrap_label
+from core.terminal_figures import figure_png
+from network.gephi_chart_style import captured_palette, wrap_label
 
 
 def display(value):

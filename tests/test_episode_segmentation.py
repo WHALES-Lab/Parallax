@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import unittest
 
-from episode_segmentation import (
+from core.episode_segmentation import (
     link_observations_to_episodes,
     segment_contextual_events,
     selection_similarity,

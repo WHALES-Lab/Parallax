@@ -6,21 +6,21 @@ from pathlib import Path
 from unittest.mock import patch
 
 import cli
-from gephi_cases import (
+from network.gephi_cases import (
     UNIVERSITY_TECHNOLOGY_CASE,
     gephi_case_metadata_for_path,
     gephi_visualization_preset_for_path,
     requested_gephi_visualization_seed,
     resolve_gephi_case_request,
 )
-from gephi_observer import (
+from network.gephi_observer import (
     compare_science_technology_profiles,
     is_gephi_running,
     load_gephi_visualization_seed,
     science_technology_profile,
     wait_for_gephi_readiness,
 )
-from gephi_paths import GEPHI_BRIDGE_VERSION
+from network.gephi_paths import GEPHI_BRIDGE_VERSION
 
 
 def domain_graph(field: str, technology: str, weight: float) -> dict:
@@ -936,7 +936,7 @@ class GephiCaseTests(unittest.TestCase):
         self.assertEqual(result["status"], "graph_count_mismatch")
 
     def test_gephi_process_detection_accepts_java_app_process(self) -> None:
-        with patch("gephi_observer.process_running", return_value=True):
+        with patch("network.gephi_observer.process_running", return_value=True):
             self.assertTrue(is_gephi_running())
 
     def test_domain_profile_uses_fractional_edge_weight(self) -> None:

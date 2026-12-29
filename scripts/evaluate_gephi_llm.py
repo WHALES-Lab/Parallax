@@ -16,8 +16,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from gephi_observer import classify_gephi_followup_intent  # noqa: E402
-from local_llm import (  # noqa: E402
+from network.gephi_observer import classify_gephi_followup_intent  # noqa: E402
+from core.local_llm import (  # noqa: E402
     analyze_case_domain_with_claude,
     answer_gephi_question_with_claude,
     load_project_env,

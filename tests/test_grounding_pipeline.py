@@ -1,6 +1,6 @@
 import unittest
 
-from grounding_pipeline import (
+from core.grounding_pipeline import (
     attach_evidence_package,
     record_grounding_pipeline,
     task_evidence_relation,

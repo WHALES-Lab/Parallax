@@ -8,7 +8,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from literature_review import (
+from literature.literature_review import (
     active_literature_episodes,
     create_literature_evidence_checkpoint,
     ensure_review_schema,
@@ -21,9 +21,9 @@ from literature_review import (
     start_literature_episode,
     write_review_state,
 )
-from web_observer import dependency_error, start_observed_target_background
+from literature.web_observer import dependency_error, start_observed_target_background
 import cli
-import zotero_bridge
+from literature import zotero_bridge
 
 
 def review_fixture() -> dict:
@@ -212,7 +212,7 @@ class LiteratureSessionLifecycleTests(unittest.TestCase):
                     return_value={"ok": True, "annotations": []},
                 ),
                 patch.object(cli, "write_review_state"),
-                patch("literature_review.write_review_state"),
+                patch("literature.literature_review.write_review_state"),
             ):
                 final_message = cli.sync_literature_zotero_episode(
                     state,
@@ -1316,7 +1316,7 @@ class LiteratureSessionLifecycleTests(unittest.TestCase):
                 "ready_paper_ids": ["P001"],
                 "failed_paper_ids": [],
             }
-            from literature_review import write_review_state
+            from literature.literature_review import write_review_state
 
             write_review_state(review, state_path)
             db_snapshot = {
@@ -1544,7 +1544,7 @@ class LiteratureSessionLifecycleTests(unittest.TestCase):
                 patch.object(cli, "read_live_events_since", return_value=[]),
                 patch.object(cli, "command_literature_send_to_zotero") as send,
                 patch.object(cli, "write_review_state"),
-                patch("literature_review.write_review_state"),
+                patch("literature.literature_review.write_review_state"),
             ):
                 cli.command_literature_observe_zotero_live(state, [])
 
@@ -1771,7 +1771,7 @@ class LiteratureSessionLifecycleTests(unittest.TestCase):
                 return_value={"ok": True, "annotations": []},
             ),
             patch.object(cli, "write_review_state"),
-            patch("literature_review.write_review_state"),
+            patch("literature.literature_review.write_review_state"),
         ):
             message = cli.sync_literature_zotero_episode(state, review, episode)
 
@@ -1841,7 +1841,7 @@ class LiteratureSessionLifecycleTests(unittest.TestCase):
                 return_value={"ok": True, "annotations": []},
             ),
             patch.object(cli, "write_review_state"),
-            patch("literature_review.write_review_state"),
+            patch("literature.literature_review.write_review_state"),
         ):
             progress = cli.sync_literature_zotero_episode(state, review, episode)
 
@@ -1926,7 +1926,7 @@ class LiteratureSessionLifecycleTests(unittest.TestCase):
                 return_value={"ok": True, "annotations": []},
             ),
             patch.object(cli, "write_review_state"),
-            patch("literature_review.write_review_state"),
+            patch("literature.literature_review.write_review_state"),
         ):
             message = cli.sync_literature_zotero_episode(
                 state,
@@ -1972,7 +1972,7 @@ class LiteratureSessionLifecycleTests(unittest.TestCase):
                 return_value={"ok": True, "annotations": []},
             ),
             patch.object(cli, "write_review_state"),
-            patch("literature_review.write_review_state"),
+            patch("literature.literature_review.write_review_state"),
         ):
             inactive_message = cli.sync_literature_zotero_episode(
                 state, review, episode
@@ -1994,7 +1994,7 @@ class LiteratureSessionLifecycleTests(unittest.TestCase):
                 return_value={"ok": True, "annotations": []},
             ),
             patch.object(cli, "write_review_state"),
-            patch("literature_review.write_review_state"),
+            patch("literature.literature_review.write_review_state"),
         ):
             active_message = cli.sync_literature_zotero_episode(
                 state, review, episode
@@ -2292,9 +2292,9 @@ class LiteratureSessionLifecycleTests(unittest.TestCase):
                 return_value=annotation_snapshot,
             ),
             patch.object(cli, "write_review_state"),
-            patch("literature_review.write_review_state"),
-            patch("literature_review.append_review_interaction_events"),
-            patch("literature_review.append_review_event"),
+            patch("literature.literature_review.write_review_state"),
+            patch("literature.literature_review.append_review_interaction_events"),
+            patch("literature.literature_review.append_review_event"),
         ):
             message = cli.sync_literature_zotero_episode(state, review, episode)
 
@@ -2353,9 +2353,9 @@ class LiteratureSessionLifecycleTests(unittest.TestCase):
             patch.object(cli, "read_zotero_snapshot", return_value=failure),
             patch.object(cli, "read_zotero_pdf_annotations", return_value=failure),
             patch.object(cli, "write_review_state"),
-            patch("literature_review.write_review_state"),
-            patch("literature_review.append_review_interaction_events"),
-            patch("literature_review.append_review_event"),
+            patch("literature.literature_review.write_review_state"),
+            patch("literature.literature_review.append_review_interaction_events"),
+            patch("literature.literature_review.append_review_event"),
         ):
             message = cli.sync_literature_zotero_episode(state, review, episode)
 
@@ -2518,8 +2518,8 @@ class LiteratureSessionLifecycleTests(unittest.TestCase):
 
         with (
             patch.object(cli, "write_review_state"),
-            patch("literature_review.write_review_state"),
-            patch("literature_review.append_review_event"),
+            patch("literature.literature_review.write_review_state"),
+            patch("literature.literature_review.append_review_event"),
         ):
             cli.prepare_zotero_judgment_followup(review, episode, snapshot)
 
@@ -2549,8 +2549,8 @@ class LiteratureSessionLifecycleTests(unittest.TestCase):
 
         with (
             patch.object(cli, "write_review_state"),
-            patch("literature_review.write_review_state"),
-            patch("literature_review.append_review_event"),
+            patch("literature.literature_review.write_review_state"),
+            patch("literature.literature_review.append_review_event"),
         ):
             cli.prepare_zotero_judgment_followup(review, episode, snapshot)
 
@@ -2617,8 +2617,8 @@ class LiteratureSessionLifecycleTests(unittest.TestCase):
         }
         with (
             patch.object(cli, "write_review_state"),
-            patch("literature_review.write_review_state"),
-            patch("literature_review.append_review_event"),
+            patch("literature.literature_review.write_review_state"),
+            patch("literature.literature_review.append_review_event"),
         ):
             cli.prepare_zotero_judgment_followup(review, episode, snapshot)
         review["episodes"] = [episode]
@@ -2633,7 +2633,7 @@ class LiteratureSessionLifecycleTests(unittest.TestCase):
             patch.object(cli, "ask_status_after_readback") as old_prompt,
             patch.object(cli, "write_review_state"),
             patch.object(cli, "log_event"),
-            patch("literature_review.append_review_event"),
+            patch("literature.literature_review.append_review_event"),
         ):
             handled = cli.process_pending_zotero_judgment_followups({}, review)
 
@@ -2743,9 +2743,9 @@ class LiteratureSessionLifecycleTests(unittest.TestCase):
             patch.object(cli, "choose_many_with_arrows", return_value=["P001"]),
             patch.object(cli, "write_review_state"),
             patch.object(cli, "log_event"),
-            patch("literature_corpus.write_review_state"),
-            patch("literature_review.write_review_state"),
-            patch("literature_review.append_review_event"),
+            patch("literature.literature_corpus.write_review_state"),
+            patch("literature.literature_review.write_review_state"),
+            patch("literature.literature_review.append_review_event"),
         ):
             cli.command_literature_citations({"events": []}, [])
 
@@ -2849,9 +2849,9 @@ class LiteratureSessionLifecycleTests(unittest.TestCase):
                 return_value=annotations,
             ),
             patch.object(cli, "write_review_state"),
-            patch("literature_review.write_review_state"),
-            patch("literature_review.append_review_interaction_events"),
-            patch("literature_review.append_review_event"),
+            patch("literature.literature_review.write_review_state"),
+            patch("literature.literature_review.append_review_interaction_events"),
+            patch("literature.literature_review.append_review_event"),
         ):
             result = cli.recover_zotero_collection_evidence(review, episode)
 
@@ -2916,9 +2916,9 @@ class LiteratureSessionLifecycleTests(unittest.TestCase):
                 return_value=annotations,
             ) as read_annotations,
             patch.object(cli, "write_review_state"),
-            patch("literature_review.write_review_state"),
-            patch("literature_review.append_review_interaction_events"),
-            patch("literature_review.append_review_event"),
+            patch("literature.literature_review.write_review_state"),
+            patch("literature.literature_review.append_review_interaction_events"),
+            patch("literature.literature_review.append_review_event"),
         ):
             result = cli.recover_zotero_collection_evidence(review, episode)
 
@@ -2971,15 +2971,15 @@ class LiteratureSessionLifecycleTests(unittest.TestCase):
                 output = Path(temp_dir) / "web-session.jsonl"
                 process = Mock(pid=4321)
                 with (
-                    patch("web_observer.platform_key", return_value=platform_name),
-                    patch("web_observer.subprocess.Popen", return_value=process) as popen,
+                    patch("literature.web_observer.platform_key", return_value=platform_name),
+                    patch("literature.web_observer.subprocess.Popen", return_value=process) as popen,
                     patch(
-                        "web_observer.subprocess.CREATE_NEW_PROCESS_GROUP",
+                        "literature.web_observer.subprocess.CREATE_NEW_PROCESS_GROUP",
                         0x00000200,
                         create=True,
                     ),
                     patch(
-                        "web_observer.subprocess.DETACHED_PROCESS",
+                        "literature.web_observer.subprocess.DETACHED_PROCESS",
                         0x00000008,
                         create=True,
                     ),
@@ -3026,7 +3026,7 @@ class LiteratureSessionLifecycleTests(unittest.TestCase):
                 )
                 return process
 
-            with patch("web_observer.subprocess.Popen", side_effect=finish_worker):
+            with patch("literature.web_observer.subprocess.Popen", side_effect=finish_worker):
                 result = start_observed_target_background(
                     "https://scholar.google.com/scholar?q=test",
                     output,

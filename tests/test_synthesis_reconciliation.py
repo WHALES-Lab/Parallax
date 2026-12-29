@@ -2,8 +2,8 @@ import unittest
 from unittest.mock import patch
 
 import cli
-from evidence_adjudication import reconcile_paper_annotation_decisions
-from literature_review import build_grounding_selection
+from literature.evidence_adjudication import reconcile_paper_annotation_decisions
+from literature.literature_review import build_grounding_selection
 
 
 class SynthesisReconciliationTests(unittest.TestCase):

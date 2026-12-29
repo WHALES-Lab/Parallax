@@ -21,7 +21,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from gephi_paths import (
+from network.gephi_paths import (
     GEPHI_BRIDGE_VERSION,
     SUPPORTED_GEPHI_VERSION,
     gephi_api_compatibility,
@@ -104,11 +104,11 @@ def requirements_marker_path(python: Path) -> Path:
 
 
 def gephi_bridge_source_digest(root: Path) -> str:
-    plugin_root = root / "gephi_bridge_plugin"
+    plugin_root = root / "network" / "gephi_bridge_plugin"
     sources = [
         plugin_root / "MANIFEST.MF",
         plugin_root / "build_install.py",
-        root / "gephi_paths.py",
+        root / "network" / "gephi_paths.py",
         *(plugin_root / "src").rglob("*.java"),
     ]
     hasher = hashlib.sha256()
@@ -176,13 +176,13 @@ def concise_failure_detail(output: str, limit: int = 240) -> str:
 
 
 def gephi_bridge_paths(userdir: Path) -> tuple[Path, Path]:
-    from gephi_paths import gephi_bridge_module_paths
+    from network.gephi_paths import gephi_bridge_module_paths
 
     return gephi_bridge_module_paths(userdir)
 
 
 def gephi_bridge_version(path: Path) -> str:
-    from gephi_paths import gephi_bridge_version as read_version
+    from network.gephi_paths import gephi_bridge_version as read_version
 
     return read_version(path)
 
@@ -632,7 +632,7 @@ class BootstrapInstaller:
 import tempfile
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from web_observer import launch_observed_browser_context
+from literature.web_observer import launch_observed_browser_context
 
 with tempfile.TemporaryDirectory() as directory:
     playwright = sync_playwright().start()
@@ -670,12 +670,12 @@ with tempfile.TemporaryDirectory() as directory:
     def setup_zotero_bridge(self) -> None:
         if not self.wants_literature:
             return
-        from platform_runtime import (
+        from core.platform_runtime import (
             ZOTERO_PROCESS_NAMES,
             process_running,
             resolve_zotero_application,
         )
-        from zotero_bridge import (
+        from literature.zotero_bridge import (
             candidate_zotero_profile_dirs,
             install_zotero_live_plugin,
             installed_zotero_live_plugin_paths,
@@ -857,8 +857,8 @@ with tempfile.TemporaryDirectory() as directory:
     def setup_gephi_bridge(self) -> None:
         if not self.wants_gephi:
             return
-        from gephi_paths import resolve_gephi_app, resolve_gephi_userdir
-        from platform_runtime import process_running
+        from network.gephi_paths import resolve_gephi_app, resolve_gephi_userdir
+        from core.platform_runtime import process_running
 
         application = resolve_gephi_app()
         if application is None:
@@ -967,7 +967,7 @@ with tempfile.TemporaryDirectory() as directory:
             return
         installed = self.run_command(
             "Gephi bridge",
-            [self.python, self.root / "gephi_bridge_plugin" / "build_install.py"],
+            [self.python, self.root / "network" / "gephi_bridge_plugin" / "build_install.py"],
             detail=f"built and installed under {userdir}; restart Gephi",
             how_to_fix=(
                 "The JDK compatibility check passed, so reinstalling Java is not "

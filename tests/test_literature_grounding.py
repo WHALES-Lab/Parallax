@@ -8,10 +8,10 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from task_semantics import build_task_frame
-from evidence_adjudication import ALLOWED_RELATIONS
+from core.task_semantics import build_task_frame
+from literature.evidence_adjudication import ALLOWED_RELATIONS
 
-from literature_review import (
+from literature.literature_review import (
     annotation_evidence_ref,
     annotation_quality_assessment,
     apply_zotero_pdf_annotation_diff,
@@ -207,7 +207,7 @@ class GroundingSelectionTests(unittest.TestCase):
         )
 
     def test_annotation_override_rejects_contradictory_as_relation(self) -> None:
-        from evidence_adjudication import set_user_override
+        from literature.evidence_adjudication import set_user_override
 
         with self.assertRaises(ValueError):
             set_user_override(
@@ -671,7 +671,7 @@ class GroundingSelectionTests(unittest.TestCase):
             }
         )
 
-        with patch("literature_review.read_review_interaction_events", return_value=events):
+        with patch("literature.literature_review.read_review_interaction_events", return_value=events):
             rebuild_interaction_episodes(review)
             observations = rebuild_semantic_observations(review, persist=False)
 
@@ -807,9 +807,9 @@ class GroundingSelectionTests(unittest.TestCase):
         }
         after = {**before, "comment": "Revised note"}
         with (
-            patch("literature_review.write_review_state"),
-            patch("literature_review.append_review_event"),
-            patch("literature_review.append_review_interaction_events"),
+            patch("literature.literature_review.write_review_state"),
+            patch("literature.literature_review.append_review_event"),
+            patch("literature.literature_review.append_review_interaction_events"),
         ):
             apply_zotero_pdf_annotation_diff(review, {"added": [before]})
             apply_zotero_pdf_annotation_diff(
@@ -1563,8 +1563,8 @@ class GroundingSelectionTests(unittest.TestCase):
         review = sample_review()
 
         with (
-            patch("literature_review.write_review_state") as write_state,
-            patch("literature_review.append_review_event") as append_event,
+            patch("literature.literature_review.write_review_state") as write_state,
+            patch("literature.literature_review.append_review_event") as append_event,
         ):
             selection = build_grounding_selection(
                 review,
@@ -2243,8 +2243,8 @@ class GroundingSelectionTests(unittest.TestCase):
                 self.assertEqual(result["search_request"]["year_range"], {"start": 2020, "end": end})
                 verifier.assert_not_called()
                 with (
-                    patch("literature_review.write_review_state"),
-                    patch("literature_review.append_review_event"),
+                    patch("literature.literature_review.write_review_state"),
+                    patch("literature.literature_review.append_review_event"),
                 ):
                     initialized = initialize_review(prompt, search_request=result["search_request"])
                 self.assertEqual(initialized["papers"], [])
@@ -2254,7 +2254,7 @@ class GroundingSelectionTests(unittest.TestCase):
                     self.assertNotIn("i want to", query.lower())
                     self.assertNotIn("2020", query)
                     self.assertNotIn("ranging", query.lower())
-                from literature_review import scholar_url, semantic_scholar_url
+                from literature.literature_review import scholar_url, semantic_scholar_url
                 self.assertIn(f"as_yhi={end}", scholar_url(initialized["search_queries"][0], initialized["year_range"]))
                 self.assertIn(f"year=2020-{end}", semantic_scholar_url(initialized["search_queries"][0], initialized["year_range"]))
 
@@ -2512,8 +2512,8 @@ class GroundingSelectionTests(unittest.TestCase):
         episode = {"judgment_paper_ids": ["P001"], "annotation_paper_ids": []}
         with (
             patch("cli.write_review_state"),
-            patch("literature_review.write_review_state"),
-            patch("literature_review.append_review_event"),
+            patch("literature.literature_review.write_review_state"),
+            patch("literature.literature_review.append_review_event"),
         ):
             prepare_zotero_judgment_followup(review, episode, snapshot)
 

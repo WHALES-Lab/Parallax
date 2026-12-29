@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from web_observer import (
+from literature.web_observer import (
     LITERATURE_REVIEW_SCRIPT,
     PaperAccessPreflightService,
     browser_capture_attempt_urls,
@@ -270,7 +270,7 @@ class BrowserLiteratureQueueTests(unittest.TestCase):
         }
         try:
             with patch(
-                "paper_pdf_recovery.preflight_pdf_access",
+                "literature.paper_pdf_recovery.preflight_pdf_access",
                 return_value={"status": "unknown", "reason": "direct link returned 403"},
             ) as preflight:
                 result = service.check(payload)
@@ -338,7 +338,7 @@ class BrowserLiteratureQueueTests(unittest.TestCase):
         }
         try:
             with patch(
-                "paper_pdf_recovery.preflight_pdf_access",
+                "literature.paper_pdf_recovery.preflight_pdf_access",
                 return_value={
                     "status": "confirmed_unavailable",
                     "reason": "joint negative OA evidence",
@@ -365,7 +365,7 @@ class BrowserLiteratureQueueTests(unittest.TestCase):
         }
         try:
             with patch(
-                "paper_pdf_recovery.preflight_pdf_access",
+                "literature.paper_pdf_recovery.preflight_pdf_access",
                 side_effect=lambda _paper: (time.sleep(0.1) or {"status": "unknown"}),
             ):
                 self.assertEqual(service.check(payload)["status"], "checking")
@@ -655,7 +655,7 @@ class BrowserLiteratureQueueTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary) / "web" / "sessions" / "search.jsonl"
             self.write_events(output, events)
-            with patch("web_observer.time.monotonic", side_effect=[0.0, 2.0, 2.0]):
+            with patch("literature.web_observer.time.monotonic", side_effect=[0.0, 2.0, 2.0]):
                 result = capture_queued_literature_pdfs(
                     context,
                     output,
@@ -946,7 +946,7 @@ class BrowserLiteratureQueueTests(unittest.TestCase):
             output = Path(temporary) / "web" / "sessions" / "search.jsonl"
             self.write_events(output, events)
             with patch(
-                "paper_pdf_recovery.alternate_pdf_candidates",
+                "literature.paper_pdf_recovery.alternate_pdf_candidates",
                 return_value=recovery,
             ) as alternate:
                 result = capture_queued_literature_pdfs(
@@ -1001,7 +1001,7 @@ class BrowserLiteratureQueueTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary) / "web" / "sessions" / "search.jsonl"
             self.write_events(output, events)
-            with patch("paper_pdf_recovery.alternate_pdf_candidates") as alternate:
+            with patch("literature.paper_pdf_recovery.alternate_pdf_candidates") as alternate:
                 result = capture_queued_literature_pdfs(context, output, "LE-versions")
             recorded = [json.loads(line) for line in output.read_text().splitlines()]
             capture = next(

@@ -6,8 +6,8 @@ from pathlib import Path
 from unittest.mock import patch
 
 import cli
-import gephi_observer as observer
-from gephi_cases import resolve_gephi_case_request
+from network import gephi_observer as observer
+from network.gephi_cases import resolve_gephi_case_request
 from tests.test_gephi_grounding import workflow_session
 
 

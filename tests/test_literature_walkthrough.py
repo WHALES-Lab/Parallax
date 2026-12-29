@@ -6,8 +6,8 @@ from pathlib import Path
 from unittest.mock import patch
 
 import cli
-from academic_synthesis import write_academic_synthesis
-from literature_review import (
+from literature.academic_synthesis import write_academic_synthesis
+from literature.literature_review import (
     apply_zotero_pdf_annotation_diff,
     build_grounding_selection,
     finalize_literature_episode,
@@ -16,7 +16,7 @@ from literature_review import (
     record_search_session,
     start_literature_episode,
 )
-from task_semantics import build_task_frame, route_external_app_need
+from core.task_semantics import build_task_frame, route_external_app_need
 
 
 class LiteratureWorkflowWalkthroughTests(unittest.TestCase):

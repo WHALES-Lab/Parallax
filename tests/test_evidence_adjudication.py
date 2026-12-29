@@ -5,7 +5,7 @@ import threading
 import unittest
 from unittest.mock import patch
 
-from evidence_adjudication import (
+from literature.evidence_adjudication import (
     adjudicate_papers,
     adjudicate_selection,
     candidate_items,
@@ -15,12 +15,12 @@ from evidence_adjudication import (
     relation_decision,
     set_user_override,
 )
-from literature_review import build_grounding_selection
+from literature.literature_review import build_grounding_selection
 
 
 class EvidenceAdjudicationTests(unittest.TestCase):
     def test_facet_comparisons_and_limits_reach_the_writer_with_their_source(self) -> None:
-        from academic_synthesis import build_evidence_packet, claim_planner_packet, required_claim_passages
+        from literature.academic_synthesis import build_evidence_packet, claim_planner_packet, required_claim_passages
 
         source = ("The coated panels outlasted the bare panels under dry conditions. "
                   "The difference disappeared under prolonged immersion.")
@@ -115,7 +115,7 @@ class EvidenceAdjudicationTests(unittest.TestCase):
             ],
         }
         with patch(
-            "evidence_adjudication.claude_generate",
+            "literature.evidence_adjudication.claude_generate",
             return_value=(json.dumps(response), "LLM (test)"),
         ) as generate:
             result = adjudicate_papers(review, selection)
@@ -178,11 +178,11 @@ class EvidenceAdjudicationTests(unittest.TestCase):
 
         with (
             patch(
-                "evidence_adjudication.candidate_items",
+                "literature.evidence_adjudication.candidate_items",
                 return_value=candidates,
             ),
             patch(
-                "evidence_adjudication.claude_generate",
+                "literature.evidence_adjudication.claude_generate",
                 side_effect=generate_batch,
             ) as generate,
         ):
@@ -285,7 +285,7 @@ class EvidenceAdjudicationTests(unittest.TestCase):
         }"""
 
         with patch(
-            "evidence_adjudication.claude_generate",
+            "literature.evidence_adjudication.claude_generate",
             return_value=(response, "Claude (test)"),
         ):
             result = adjudicate_selection(review, selection)
@@ -417,7 +417,7 @@ class EvidenceAdjudicationTests(unittest.TestCase):
         }"""
 
         with patch(
-            "evidence_adjudication.claude_generate",
+            "literature.evidence_adjudication.claude_generate",
             return_value=(response, "Claude (test)"),
         ):
             result = adjudicate_selection(review, selection)
@@ -476,7 +476,7 @@ class EvidenceAdjudicationTests(unittest.TestCase):
         }"""
 
         with patch(
-            "evidence_adjudication.claude_generate",
+            "literature.evidence_adjudication.claude_generate",
             return_value=(response, "Claude (test)"),
         ):
             result = adjudicate_selection(review, selection)
@@ -584,7 +584,7 @@ class EvidenceAdjudicationTests(unittest.TestCase):
         }"""
 
         with patch(
-            "evidence_adjudication.claude_generate",
+            "literature.evidence_adjudication.claude_generate",
             return_value=(response, "Claude (test)"),
         ):
             result = adjudicate_selection(review, selection)

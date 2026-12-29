@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any, Mapping
 from uuid import uuid4
 
-from platform_runtime import platform_key
+from core.platform_runtime import platform_key
 
 
 ZOTERO_BRIDGE_DIR = Path(".project_cli") / "interactions" / "literature_review" / "zotero"

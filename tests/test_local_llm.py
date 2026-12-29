@@ -7,7 +7,7 @@ import urllib.error
 from pathlib import Path
 from unittest.mock import patch
 
-from local_llm import (
+from core.local_llm import (
     DEFAULT_ANTHROPIC_MODEL,
     analyze_annotation_color_semantics_with_claude,
     analyze_corpus_task_framing_with_claude,
@@ -43,8 +43,8 @@ class ClaudeClientTests(unittest.TestCase):
     def test_llm_ssl_context_loads_certifi_and_optional_custom_ca(self) -> None:
         context = unittest.mock.Mock()
         with (
-            patch("local_llm.ssl.create_default_context", return_value=context),
-            patch("local_llm.certifi.where", return_value="/certifi/cacert.pem"),
+            patch("core.local_llm.ssl.create_default_context", return_value=context),
+            patch("core.local_llm.certifi.where", return_value="/certifi/cacert.pem"),
             patch.dict(
                 os.environ,
                 {"SSL_CERT_FILE": "/organization/root-ca.pem"},
@@ -70,7 +70,7 @@ class ClaudeClientTests(unittest.TestCase):
             ]
         }
         with patch(
-            "local_llm.claude_generate",
+            "core.local_llm.claude_generate",
             return_value=(json.dumps(payload), "LLM (test)"),
         ):
             meanings, source = analyze_annotation_color_semantics_with_claude(
@@ -112,7 +112,7 @@ class ClaudeClientTests(unittest.TestCase):
             {"id": "P003", "title": "Interactive policy analytics"},
         ]
         with patch(
-            "local_llm.claude_generate",
+            "core.local_llm.claude_generate",
             return_value=(json.dumps(payload), "LLM (test)"),
         ) as generate:
             plan, source = analyze_literature_organization_with_claude(
@@ -163,7 +163,7 @@ class ClaudeClientTests(unittest.TestCase):
             {"id": "P002", "title": "Paper two"},
         ]
         with patch(
-            "local_llm.claude_generate",
+            "core.local_llm.claude_generate",
             return_value=(json.dumps(payload), "LLM (test)"),
         ):
             plan, _ = analyze_literature_organization_with_claude(
@@ -194,7 +194,7 @@ class ClaudeClientTests(unittest.TestCase):
             {"operation_id": "export_graph", "executable": False},
         ]
         with patch(
-            "local_llm.claude_generate",
+            "core.local_llm.claude_generate",
             return_value=(json.dumps(payload), "LLM (test)"),
         ):
             result, source = plan_gephi_actions_with_llm(
@@ -218,7 +218,7 @@ class ClaudeClientTests(unittest.TestCase):
             "confidence": 0.88,
         }
         with patch(
-            "local_llm.claude_generate",
+            "core.local_llm.claude_generate",
             return_value=(json.dumps(response), "Claude (test)"),
         ) as generate:
             answer, source = answer_gephi_question_with_claude(
@@ -257,7 +257,7 @@ class ClaudeClientTests(unittest.TestCase):
             },
         }
         with patch(
-            "local_llm.claude_generate",
+            "core.local_llm.claude_generate",
             return_value=(json.dumps(response), "LLM (test)"),
         ) as generate:
             answer_gephi_question_with_claude("Compare the graphs.", packet)
@@ -274,7 +274,7 @@ class ClaudeClientTests(unittest.TestCase):
             "confidence": 0.8,
         }
         with patch(
-            "local_llm.claude_generate",
+            "core.local_llm.claude_generate",
             side_effect=[("not-json", "LLM (test)"), (json.dumps(valid), "LLM (test)")],
         ) as generate:
             answer, source = answer_gephi_question_with_claude(
@@ -300,7 +300,7 @@ class ClaudeClientTests(unittest.TestCase):
             "confidence": 0.8,
         }
         with patch(
-            "local_llm.claude_generate",
+            "core.local_llm.claude_generate",
             side_effect=[
                 (json.dumps(overclaim), "LLM (test)"),
                 (json.dumps(bounded), "LLM (test)"),
@@ -337,7 +337,7 @@ class ClaudeClientTests(unittest.TestCase):
             "rationale": "The concepts are explicitly stated in the request.",
         }
         with patch(
-            "local_llm.claude_generate",
+            "core.local_llm.claude_generate",
             return_value=(json.dumps(payload), "Claude (test)"),
         ):
             result, source = analyze_literature_search_scope_with_claude(
@@ -370,7 +370,7 @@ class ClaudeClientTests(unittest.TestCase):
             "rationale": "The pitch explicitly separates prior work from the proposed tool.",
         }
         with patch(
-            "local_llm.claude_generate",
+            "core.local_llm.claude_generate",
             return_value=(json.dumps(payload), "Claude (test)"),
         ):
             result, _ = analyze_corpus_task_framing_with_claude(
@@ -397,7 +397,7 @@ class ClaudeClientTests(unittest.TestCase):
             "recency_requested": True,
         }
         with patch(
-            "local_llm.claude_generate",
+            "core.local_llm.claude_generate",
             return_value=(json.dumps(payload), "Claude (test)"),
         ):
             result, source = analyze_literature_project_request_with_claude(
@@ -425,7 +425,7 @@ class ClaudeClientTests(unittest.TestCase):
             "rationale": "The user is introducing a research topic.",
         }
         with patch(
-            "local_llm.claude_generate",
+            "core.local_llm.claude_generate",
             return_value=(json.dumps(payload), "Claude (test)"),
         ):
             result, source = analyze_case_domain_with_claude(
@@ -446,7 +446,7 @@ class ClaudeClientTests(unittest.TestCase):
             "rationale": "The request compares graph selections.",
         }
         with patch(
-            "local_llm.claude_generate",
+            "core.local_llm.claude_generate",
             return_value=(json.dumps(payload), "LLM (test)"),
         ) as generate:
             result, _ = analyze_case_domain_with_claude(
@@ -469,7 +469,7 @@ class ClaudeClientTests(unittest.TestCase):
             "rationale": "The user describes a coherent research project without requesting search.",
         }
         with patch(
-            "local_llm.claude_generate",
+            "core.local_llm.claude_generate",
             return_value=(json.dumps(payload), "Claude (test)"),
         ):
             result, source = analyze_project_brief_for_literature_with_claude(

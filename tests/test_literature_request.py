@@ -2,9 +2,9 @@ import unittest
 from unittest.mock import patch
 
 import cli
-from literature_request import clean_literature_scope, normalize_research_spelling, publication_year_range
-from literature_review import extract_review_topic, initialize_review, scholar_url, semantic_scholar_url
-from task_semantics import build_task_frame, rank_query_portfolio
+from literature.literature_request import clean_literature_scope, normalize_research_spelling, publication_year_range
+from literature.literature_review import extract_review_topic, initialize_review, scholar_url, semantic_scholar_url
+from core.task_semantics import build_task_frame, rank_query_portfolio
 
 
 class LiteratureRequestTests(unittest.TestCase):
@@ -34,9 +34,9 @@ class LiteratureRequestTests(unittest.TestCase):
                     if "2020" in step:
                         self.assertEqual(request["year_range"], {"start": 2020, "end": 2026})
                     with (
-                        patch("literature_review.write_review_state"),
-                        patch("literature_review.append_review_event"),
-                        patch("literature_review.sync_literature_session_log"),
+                        patch("literature.literature_review.write_review_state"),
+                        patch("literature.literature_review.append_review_event"),
+                        patch("literature.literature_review.sync_literature_session_log"),
                     ):
                         review = initialize_review(prompt, search_request=request)
                     queries = [item["query"] for item in rank_query_portfolio(frame)] + review["search_queries"]
@@ -89,9 +89,9 @@ class LiteratureRequestTests(unittest.TestCase):
                         for pollution in ("i want", "only", "2020", "collabortoin", "published"):
                             self.assertNotIn(pollution, query["query"].lower())
                     with (
-                        patch("literature_review.write_review_state"),
-                        patch("literature_review.append_review_event"),
-                        patch("literature_review.sync_literature_session_log"),
+                        patch("literature.literature_review.write_review_state"),
+                        patch("literature.literature_review.append_review_event"),
+                        patch("literature.literature_review.sync_literature_session_log"),
                     ):
                         review = initialize_review(prompt, search_request=request)
                     self.assertEqual(review["papers"], [])

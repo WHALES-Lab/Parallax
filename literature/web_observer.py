@@ -2,7 +2,7 @@
 """Observe manual browser interactions and save them as context memory.
 
 Usage:
-  python3 web_observer.py https://www.google.com/search?q=research
+  python3 literature/web_observer.py https://www.google.com/search?q=research
 
 The script opens a Playwright browser, injects lightweight event listeners, and
 writes events to .project_cli/interactions/web/web-session.jsonl. It is the
@@ -30,9 +30,13 @@ from typing import Any, Callable, Iterable
 from urllib.parse import parse_qs, urljoin, urlparse
 from uuid import uuid4
 
-from interaction_events import canonical_interaction_event
-from platform_runtime import platform_key
-from web_context import LATEST_WEB_SESSION, write_jsonl
+# The CLI also starts this file directly as a background worker.
+if __name__ == "__main__" and not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from core.interaction_events import canonical_interaction_event
+from core.platform_runtime import platform_key
+from literature.web_context import LATEST_WEB_SESSION, write_jsonl
 
 
 OBSERVED_BROWSER_PROFILE_ENV = "COLLAB_OBSERVED_BROWSER_PROFILE"
@@ -1244,7 +1248,7 @@ def resolve_target(args: argparse.Namespace) -> tuple[str, dict[str, Any] | None
 
 def dependency_error() -> str:
     python = str(Path(sys.executable).resolve())
-    bootstrap = str((Path(__file__).resolve().parent / "scripts" / "bootstrap.py"))
+    bootstrap = str((Path(__file__).resolve().parents[1] / "scripts" / "bootstrap.py"))
     return "\n".join(
         [
             "Playwright is not installed.",
@@ -1858,7 +1862,7 @@ def browser_context_resolve_pdf(
 
 def browser_fallback_paper(event: dict[str, Any]) -> dict[str, Any]:
     """Build the strongest paper identity available before the browser closes."""
-    from literature_review import (
+    from literature.literature_review import (
         arxiv_id_from_text,
         clean_observed_paper_title,
         doi_from_text,
@@ -1982,7 +1986,7 @@ class PaperAccessPreflightService:
         with self.lock:
             future = self.futures.get(key)
             if future is None:
-                from paper_pdf_recovery import preflight_pdf_access
+                from literature.paper_pdf_recovery import preflight_pdf_access
 
                 future = self.executor.submit(preflight_pdf_access, paper)
                 self.futures[key] = future
@@ -2225,7 +2229,7 @@ def capture_queued_literature_pdfs(
                     and include_alternate_recovery
                     and paper_has_browser_fallback_identity(paper)
                 ):
-                    from paper_pdf_recovery import alternate_pdf_candidates
+                    from literature.paper_pdf_recovery import alternate_pdf_candidates
 
                     recovery = alternate_pdf_candidates(
                         paper,

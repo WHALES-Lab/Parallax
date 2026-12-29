@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from academic_synthesis import (
+from literature.academic_synthesis import (
     apply_semantic_plan_patch,
     attach_argument_plan,
     build_evidence_packet,
@@ -865,7 +865,7 @@ class AcademicSynthesisTests(unittest.TestCase):
             "used_evidence_ids": ["E001"],
         }
         with patch(
-            "academic_synthesis.claude_generate_messages",
+            "literature.academic_synthesis.claude_generate_messages",
             return_value=(json.dumps(response), "LLM (test)"),
         ):
             revision = write_academic_synthesis_revision(
@@ -898,7 +898,7 @@ class AcademicSynthesisTests(unittest.TestCase):
             "used_evidence_ids": ["E001"],
         }
         with patch(
-            "academic_synthesis.claude_generate_messages",
+            "literature.academic_synthesis.claude_generate_messages",
             return_value=(json.dumps(response), "LLM (test)"),
         ):
             with self.assertRaisesRegex(ValueError, "outside the evidence package"):
@@ -1301,7 +1301,7 @@ class AcademicSynthesisTests(unittest.TestCase):
         self.assertIn("No final prose exists at this stage", prompt)
         self.assertNotIn("Prose to audit:", prompt)
         with patch(
-            "academic_synthesis.run_claude_json",
+            "literature.academic_synthesis.run_claude_json",
             return_value=(
                 {
                     "valid": False,
@@ -1398,7 +1398,7 @@ class AcademicSynthesisTests(unittest.TestCase):
             {"location": claim_id, "category": "required_comparison_omitted", "message": "Only one outcome is stated."}
             for claim_id in ["C001", "C002"]
         ]}
-        with patch("academic_synthesis.run_claude_json", return_value=(result, "test")):
+        with patch("literature.academic_synthesis.run_claude_json", return_value=(result, "test")):
             self.assertEqual(semantic_evidence_audit({}, plan)[0], [])
             issues, _ = semantic_evidence_audit({}, plan, prose={"sections": []})
         self.assertEqual(issues, ["C001 [required_comparison_omitted]: Only one outcome is stated."])
@@ -2225,7 +2225,7 @@ class AcademicSynthesisTests(unittest.TestCase):
         self.assertNotIn("absence_inference|field_generalization", prompt)
         self.assertIn("Allow legitimate cross-paper synthesis", prompt)
         with patch(
-            "academic_synthesis.run_claude_json",
+            "literature.academic_synthesis.run_claude_json",
             return_value=(
                 {
                     "valid": False,
@@ -2349,7 +2349,7 @@ class AcademicSynthesisTests(unittest.TestCase):
         review, selection = sample_review_and_selection()
 
         with patch(
-            "academic_synthesis.run_claude_json",
+            "literature.academic_synthesis.run_claude_json",
             side_effect=[
                 (None, "claim planner unavailable"),
                 (None, "claim planner retry unavailable"),
@@ -2395,7 +2395,7 @@ class AcademicSynthesisTests(unittest.TestCase):
         }
 
         with patch(
-            "academic_synthesis.run_claude_json",
+            "literature.academic_synthesis.run_claude_json",
             side_effect=[
                 (None, "LLM returned non-JSON output"),
                 (plan, "LLM (test-model)"),
@@ -2445,7 +2445,7 @@ class AcademicSynthesisTests(unittest.TestCase):
         }
 
         with patch(
-            "academic_synthesis.run_claude_json",
+            "literature.academic_synthesis.run_claude_json",
             side_effect=[
                 (plan, "LLM (planner)"),
                 (prose, "LLM (writer)"),
@@ -2548,7 +2548,7 @@ class AcademicSynthesisTests(unittest.TestCase):
         }
 
         with patch(
-            "academic_synthesis.run_claude_json",
+            "literature.academic_synthesis.run_claude_json",
             side_effect=[
                 (plan, "LLM (test-model)"),
                 (prose, "LLM (test-model)"),
@@ -2619,7 +2619,7 @@ class AcademicSynthesisTests(unittest.TestCase):
 
         with (
             patch(
-                "academic_synthesis.run_claude_json",
+                "literature.academic_synthesis.run_claude_json",
                 side_effect=[
                     (plan, "LLM (planner)"),
                     (repair_patch, "LLM (repair)"),
@@ -2627,7 +2627,7 @@ class AcademicSynthesisTests(unittest.TestCase):
                 ],
             ) as writer,
             patch(
-                "academic_synthesis.semantic_evidence_audit",
+                "literature.academic_synthesis.semantic_evidence_audit",
                 side_effect=[
                     (
                         [
@@ -2696,7 +2696,7 @@ class AcademicSynthesisTests(unittest.TestCase):
 
         with (
             patch(
-                "academic_synthesis.run_claude_json",
+                "literature.academic_synthesis.run_claude_json",
                 side_effect=[
                     (plan, "LLM (planner)"),
                     (None, "repair unavailable"),
@@ -2704,7 +2704,7 @@ class AcademicSynthesisTests(unittest.TestCase):
                 ],
             ) as writer,
             patch(
-                "academic_synthesis.semantic_evidence_audit",
+                "literature.academic_synthesis.semantic_evidence_audit",
                 side_effect=[
                     (
                         [
@@ -2795,7 +2795,7 @@ class AcademicSynthesisTests(unittest.TestCase):
 
         with (
             patch(
-                "academic_synthesis.run_claude_json",
+                "literature.academic_synthesis.run_claude_json",
                 side_effect=[
                     (plan, "LLM (planner)"),
                     (initial_prose, "LLM (writer)"),
@@ -2803,7 +2803,7 @@ class AcademicSynthesisTests(unittest.TestCase):
                 ],
             ) as writer,
             patch(
-                "academic_synthesis.semantic_evidence_audit",
+                "literature.academic_synthesis.semantic_evidence_audit",
                 side_effect=[
                     ([], "LLM (audit)"),
                     (
@@ -2898,7 +2898,7 @@ class AcademicSynthesisTests(unittest.TestCase):
         }
 
         with patch(
-            "academic_synthesis.run_claude_json",
+            "literature.academic_synthesis.run_claude_json",
             side_effect=[
                 (plan, "LLM (test-model)"),
                 (invalid_prose, "LLM (test-model)"),

@@ -22,22 +22,22 @@ from typing import Any
 from urllib.parse import parse_qsl, quote_plus, urlencode, unquote, urlparse
 from uuid import uuid4
 
-from interaction_events import append_interaction_event, canonical_interaction_event
-from episode_segmentation import link_observations_to_episodes, segment_contextual_events
-from evidence_adjudication import relation_decision
-from common_ground import update_common_ground
-from literature_request import clean_literature_scope
-from grounding_pipeline import (
+from core.interaction_events import append_interaction_event, canonical_interaction_event
+from core.episode_segmentation import link_observations_to_episodes, segment_contextual_events
+from literature.evidence_adjudication import relation_decision
+from core.common_ground import update_common_ground
+from literature.literature_request import clean_literature_scope
+from core.grounding_pipeline import (
     canonical_task_relation,
     record_grounding_pipeline,
     task_evidence_relation,
 )
-from pdf_bridge import (
+from literature.pdf_bridge import (
     diff_saved_pdf_snapshots,
     extract_saved_pdf_annotations,
     snapshot_saved_pdf_annotations,
 )
-from task_semantics import (
+from core.task_semantics import (
     STOPWORDS as SEMANTIC_STOPWORDS,
     build_task_frame,
     classify_semantic_relation,
@@ -49,13 +49,13 @@ from task_semantics import (
     semantic_alias_present,
     semantic_similarity,
 )
-from session_logs import sync_literature_session_log
-from semantic_observations import (
+from core.session_logs import sync_literature_session_log
+from core.semantic_observations import (
     apply_explicit_precedence,
     record_explicit_user_statement,
     semantic_observation,
 )
-from sufficiency import sufficiency_report
+from core.sufficiency import sufficiency_report
 
 
 LIT_REVIEW_DIR = Path(".project_cli") / "interactions" / "literature_review"
@@ -7367,7 +7367,7 @@ def recommend_next_step(review: dict[str, Any]) -> dict[str, Any]:
     if str(review.get("workflow_origin") or "") == "corpus_first":
         # Imported lazily to keep the shared review schema independent of the
         # corpus adapter while still using one next-step contract.
-        from literature_corpus import assess_literature_corpus
+        from literature.literature_corpus import assess_literature_corpus
 
         corpus_assessment = assess_literature_corpus(review)
         corpus_step = str(corpus_assessment.get("next_step") or "")

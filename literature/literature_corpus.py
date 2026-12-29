@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
-from literature_review import (
+from literature.literature_review import (
     annotation_quality_assessment,
     annotation_signature,
     annotation_user_comment,
@@ -189,7 +189,7 @@ def _automatic_zotero_collection(value: Any) -> bool:
 def _pdf_identity(path: Path) -> dict[str, Any]:
     """Read bounded local metadata without requiring network lookups."""
     try:
-        from paper_pdf_recovery import extract_pdf_identity
+        from literature.paper_pdf_recovery import extract_pdf_identity
 
         identity = extract_pdf_identity(path, max_pages=2)
     except Exception as error:  # A malformed PDF must not block the rest of the corpus.

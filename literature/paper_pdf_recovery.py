@@ -17,7 +17,7 @@ from difflib import SequenceMatcher
 from pathlib import Path
 from typing import Any
 
-from literature_review import (
+from literature.literature_review import (
     arxiv_id_from_text,
     doi_from_text,
     normalize_title,
@@ -25,8 +25,8 @@ from literature_review import (
     paper_identity_text,
     title_from_pdf_url,
 )
-from local_llm import load_project_env, rank_pdf_candidates_with_claude
-from semantic_scholar_client import (
+from core.local_llm import load_project_env, rank_pdf_candidates_with_claude
+from literature.semantic_scholar_client import (
     GRAPH_API as SEMANTIC_SCHOLAR_GRAPH_API,
     request_json as semantic_scholar_request_json,
     wait_for_request_slot as wait_for_semantic_scholar_request_slot,
